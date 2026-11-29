@@ -220,7 +220,10 @@ class SupplyChainTests(unittest.TestCase):
             html = (ROOT / "docs" / name).read_text(encoding="utf-8")
             with self.subTest(file=name):
                 self.assertNotIn("gc.zgo.at", html)
-                self.assertNotIn("goatcounter", html.casefold())
+                self.assertIn("img-src 'self' data: https://hulkiokantabak.goatcounter.com/count;", html)
+                self.assertEqual(html.count("goatcounter"), 1)
+                self.assertIn('<script src="./analytics.js" defer></script>', html)
+                self.assertNotRegex(html, r"""<script[^>]+src=["'](?:https?:)?//""")
                 self.assertIn("script-src 'self'", html)
                 self.assertIn("connect-src 'self'", html)
 

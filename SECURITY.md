@@ -36,7 +36,11 @@ The principal risks are therefore:
 
 The application renders untrusted text with DOM text nodes rather than raw
 HTML. It loads no third-party runtime JavaScript; its Content Security Policy
-restricts scripts and network connections to the site origin. The bundle
+restricts scripts and app connections to the site origin. Its only external
+image exception is the GoatCounter counting endpoint. A local script sends only
+the public page path and a cache-buster, without query data, cookies or referrer,
+and skips counting when Do Not Track or Global Privacy Control is enabled.
+The bundle
 validator rejects dangerous JavaScript sinks and semantically invalid public
 snapshots. CodeQL and Dependabot provide additional automated coverage.
 

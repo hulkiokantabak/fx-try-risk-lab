@@ -221,7 +221,8 @@ number.
 
 The application is static and has no first-party account or user database.
 Feed-derived content is rendered as text rather than raw HTML. The site loads no
-third-party scripts; a self-only Content Security Policy, strict referrer policy,
+third-party scripts; its Content Security Policy limits scripts and app connections
+to the same origin, with a single external image endpoint for page counts. The referrer policy,
 semantic validator, CodeQL, and Dependabot reduce the attack surface. Personal
 notes stay in browser local storage.
 
