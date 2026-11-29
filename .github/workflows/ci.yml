@@ -41,3 +41,5 @@ jobs:
 
       - name: Check browser JavaScript syntax
         run: node --check docs/app.js
+      - name: Test analytics privacy
+        run: node --check docs/analytics.js && node --test tests/analytics.test.mjs
