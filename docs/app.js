@@ -77,6 +77,28 @@ function formatDate(value, includeTime = false) {
   return new Intl.DateTimeFormat("en-GB", options).format(date);
 }
 
+// Assess the date embedded in the artifact, not the HTTP retrieval time.
+function snapshotFreshness(snapshot, now = new Date()) {
+  const raw = snapshot?.data_cutoff ?? snapshot?.market?.usd_try?.date;
+  const day = typeof raw === "string" && /^\d{4}-\d{2}-\d{2}(?:T.*Z)?$/.test(raw) ? raw.slice(0, 10) : "";
+  const observed = new Date(day ? `${day}T00:00:00Z` : NaN);
+  const today = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()));
+  if (!day || !Number.isFinite(observed.getTime()) || observed.toISOString().slice(0, 10) !== day || observed > today) {
+    return "Freshness unknown: no valid observation cutoff is available.";
+  }
+  const msPerDay = 86_400_000;
+  const daysBetween = Math.round((today - observed) / msPerDay) - 1;
+  const weeks = Math.floor(Math.max(0, daysBetween) / 7);
+  let weekdays = weeks * 5;
+  for (let n = weeks * 7 + 1; n <= daysBetween; n++) {
+    const weekday = (observed.getUTCDay() + n) % 7;
+    if (weekday >= 1 && weekday <= 5) weekdays++;
+  }
+  return weekdays >= 2
+    ? `Snapshot may be out of date: the observation cutoff is ${formatDate(day)}, at least two completed weekdays ago. Market holidays can contribute to this gap. This is not a live quote.`
+    : "";
+}
+
 function capitalize(value) {
   if (typeof value !== "string" || !value.length) return "n/a";
   return value.charAt(0).toUpperCase() + value.slice(1);
@@ -1084,14 +1106,18 @@ function wireNotes(snapshot) {
   });
 }
 
-function renderSnapshot(snapshot, history) {
+function renderSnapshot(snapshot) {
   activeSnapshot = snapshot;
   activeHorizon = snapshot.primary_horizon ?? horizons(snapshot)[0];
   const briefing = snapshot.briefing ?? {};
   const model = snapshot.model ?? {};
   setText("house-call-title", briefing.stance ?? snapshot.stance ?? "Assessment published");
   setText("house-call-text", briefing.house_call ?? snapshot.headline ?? "No house assessment was published.");
-  setText("generated-at", `Published ${formatDate(snapshot.generated_at, true)} · cutoff ${formatDate(snapshot.data_cutoff ?? snapshot.generated_at)}`);
+  setText("generated-at", `Snapshot built ${formatDate(snapshot.generated_at, true)} · observation cutoff ${formatDate(snapshot.data_cutoff ?? snapshot.market?.usd_try?.date)}`);
+  const freshness = snapshotFreshness(snapshot);
+  const freshnessNode = byId("snapshot-freshness");
+  freshnessNode.textContent = freshness;
+  freshnessNode.hidden = !freshness;
   const health = snapshot.data_health ?? {};
   const availableSources = finite(health.available_source_count ?? health.fresh_count);
   const totalSources = finite(health.total_source_count);
@@ -1141,18 +1167,16 @@ function renderSnapshot(snapshot, history) {
     { label: "Headline / chatter load", value: `${formatNumber(snapshot.news?.headline_count_14d, 0)} / ${formatNumber(snapshot.news?.chatter_count_14d, 0)}`, detail: "Items captured over the latest 14 days", observationText: sourceObservationText(snapshot, [["Google News", "google_news_rss"], ["Reddit", "reddit_rss"]]) },
   ]);
 
-  const currentModelHistory = sameModelHistory(history, snapshot);
   renderLineChart("market-chart", "market-chart-legend", "market-chart-meta", "market-chart-table", snapshot.charts?.market_trend, "%");
-  renderLineChart("score-chart", "score-chart-legend", "score-chart-meta", "score-chart-table", scoreChartFromHistory(currentModelHistory, snapshot), "%");
-  renderHistory(currentModelHistory);
   renderHeadlines(snapshot);
   wireNotes(snapshot);
 }
 
 async function main() {
+  let snapshot;
   try {
-    const [snapshot, history] = await Promise.all([loadJson("./data/latest.json"), loadJson("./data/history.json")]);
-    renderSnapshot(snapshot, history);
+    snapshot = await loadJson("./data/latest.json");
+    renderSnapshot(snapshot);
   } catch (error) {
     setText("house-call-title", "Snapshot unavailable");
     setText("house-call-text", "The published snapshot could not be loaded. If previewing locally, use an HTTP server instead of opening the file directly.");
@@ -1162,6 +1186,21 @@ async function main() {
     setText("data-alert-detail", "The interface could not retrieve the latest evidence pack.");
     byId("data-alert").className = "data-alert critical";
     console.error(error);
+    return;
+  }
+
+  // History is supplementary. A failed or malformed history response must
+  // not replace a successfully rendered current assessment with a load error.
+  try {
+    const history = await loadJson("./data/history.json");
+    if (!Array.isArray(history)) throw new Error("Invalid publication history");
+    const currentModelHistory = sameModelHistory(history, snapshot);
+    renderLineChart("score-chart", "score-chart-legend", "score-chart-meta", "score-chart-table", scoreChartFromHistory(currentModelHistory, snapshot), "%");
+    renderHistory(currentModelHistory);
+  } catch (error) {
+    setText("score-chart-meta", "Publication history could not be loaded. The assessment above is still available.");
+    renderHistory([]);
+    console.warn(error);
   }
 }
 

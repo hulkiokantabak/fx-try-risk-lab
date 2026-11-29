@@ -171,6 +171,12 @@ The supported product is intentionally small:
 - `.github/workflows/`: CI, source refresh, CodeQL, and one-path Pages deployment;
 - `legacy/`: archived server-first prototype and original design material.
 
+The dashboard distinguishes snapshot build time from the observation cutoff.
+It flags a cutoff that has missed at least two completed weekdays, without
+assuming an exchange-holiday calendar. This is a delayed reference snapshot,
+not a live quote. Failure to load publication history does not hide the latest
+available assessment.
+
 The scheduled job refreshes data on weekday mornings. If artifacts change, it
 pushes a single bot commit; when the refresh run succeeds, a `workflow_run`
 trigger deploys the latest `main` commit to Pages.

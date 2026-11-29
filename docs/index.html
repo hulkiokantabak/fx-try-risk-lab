@@ -60,6 +60,7 @@
             <span class="signal-chip" id="house-call-title">Loading…</span>
             <span id="generated-at">Waiting for snapshot</span>
           </div>
+          <p class="uncertainty" id="snapshot-freshness" role="status" hidden></p>
           <p class="deck" id="house-call-text" aria-live="polite">
             Loading the latest published assessment…
           </p>
@@ -90,7 +91,7 @@
         </aside>
       </section>
 
-      <section class="workstation-grid snapshot-strip" aria-label="Current market snapshot">
+      <section class="workstation-grid snapshot-strip" aria-label="Market snapshot at the published cutoff">
         <article class="compact-metric"><span>USD/TRY reference rate</span><strong id="quick-spot">—</strong><small id="quick-spot-date">—</small></article>
         <article class="compact-metric"><span>20-session move</span><strong id="quick-spot-change">—</strong><small id="quick-spot-change-date">—</small></article>
         <article class="compact-metric"><span>TRY vs peers</span><strong id="quick-peer-gap">—</strong><small id="quick-peer-date">—</small></article>

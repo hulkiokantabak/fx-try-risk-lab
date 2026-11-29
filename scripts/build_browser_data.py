@@ -81,6 +81,12 @@ CBOE_SERIES = {
     "GVZ": "Cboe GVZ",
 }
 
+CBOE_HISTORY_HOST = "cdn-api.cboe.com"
+CBOE_HISTORY_PATHS = {
+    symbol: f"/api/global/us_indices/daily_prices/{symbol}_History.csv"
+    for symbol in CBOE_SERIES
+}
+
 GOOGLE_RSS_URL = (
     "https://news.google.com/rss/search?"
     "q=(Turkish+lira+OR+CBRT+OR+Turkey+inflation)&hl=en-US&gl=US&ceid=US:en"
@@ -110,7 +116,6 @@ CBRT_IRFCL_ROW_LABELS = {
 # arbitrary request from the GitHub Actions runner.
 ALLOWED_REMOTE_HOSTS = frozenset(
     {
-        "cdn.cboe.com",
         "data-api.ecb.europa.eu",
         "fred.stlouisfed.org",
         "news.google.com",
@@ -204,6 +209,10 @@ def validate_remote_url(url: str) -> None:
         host.endswith(suffix) and host != suffix.removeprefix(".")
         for suffix in ALLOWED_REMOTE_HOST_SUFFIXES
     )
+    if host == CBOE_HISTORY_HOST:
+        # Cboe moved the public history CSVs to this host. Do not admit any
+        # other endpoint at the CDN or expand its trust to sibling hosts.
+        allowed_host = parsed.path in CBOE_HISTORY_PATHS.values() and not parsed.query and not parsed.fragment
     if parsed.scheme.casefold() != "https":
         raise UnsafeRemoteDataError("remote URL must use HTTPS")
     if not allowed_host:
@@ -1566,7 +1575,10 @@ def fetch_fred_series(series_code: str) -> list[SeriesPoint]:
 
 
 def fetch_cboe_series(symbol: str) -> list[SeriesPoint]:
-    url = f"https://cdn.cboe.com/api/global/us_indices/daily_prices/{symbol}_History.csv"
+    path = CBOE_HISTORY_PATHS.get(symbol)
+    if not path:
+        raise UnsafeRemoteDataError("unknown Cboe history series")
+    url = f"https://{CBOE_HISTORY_HOST}{path}"
     csv_text = fetch_text(url, accept="text/csv, */*")
     points: list[SeriesPoint] = []
     for row_index, row in enumerate(DictReader(StringIO(csv_text))):

@@ -63,6 +63,22 @@ class RemoteTransportTests(unittest.TestCase):
                 with self.assertRaises(builder.UnsafeRemoteDataError):
                     builder.validate_remote_url(unsafe)
 
+    def test_cboe_migrated_history_paths_are_restricted_and_parse(self) -> None:
+        host = "https://cdn-api.cboe.com"
+        for symbol in builder.CBOE_SERIES:
+            endpoint = f"{host}/api/global/us_indices/daily_prices/{symbol}_History.csv"
+            with self.subTest(symbol=symbol), patch.object(
+                builder, "fetch_text", return_value="DATE,CLOSE\n11/27/2026,23.81\n"
+            ) as fetch:
+                builder.validate_remote_url(endpoint)
+                points = builder.fetch_cboe_series(symbol)
+                fetch.assert_called_once_with(endpoint, accept="text/csv, */*")
+                self.assertEqual(points[0].value, 23.81)
+        with self.assertRaises(builder.UnsafeRemoteDataError):
+            builder.validate_remote_url(f"{host}/api/global/us_indices/daily_prices/OTHER_History.csv")
+        with self.assertRaises(builder.UnsafeRemoteDataError):
+            builder.validate_remote_url(f"{host}/api/global/us_indices/daily_prices/VIX_History.csv?other=1")
+
     def test_bounded_reader_rejects_declared_and_streamed_oversize(self) -> None:
         with self.assertRaisesRegex(builder.UnsafeRemoteDataError, "declares"):
             builder.read_bounded_response(
