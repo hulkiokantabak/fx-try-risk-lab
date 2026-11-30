@@ -3113,5 +3113,26 @@
     "forecast_id": "fxtry-2026-11-27T00:00:00Z-2ef271d929818fd0ef9e600d",
     "model_version": "empirical-regime-v2.2.0",
     "data_cutoff": "2026-11-27T00:00:00Z"
+  },
+  {
+    "as_of": "2026-11-30T19:15:17Z",
+    "primary_horizon": "1m",
+    "primary_score": 12.1,
+    "curve": {
+      "1w": 8.3,
+      "1m": 12.1,
+      "3m": 19.5,
+      "6m": 27.0,
+      "1y": 48.4
+    },
+    "market_regime": "Market pressure contained",
+    "macro_regime": "Domestic support is mixed",
+    "headline": "The primary exact-terminal estimate is 12.1% (contained depreciation risk). Material contextual evidence is unavailable and remains UNKNOWN; inspect source health before drawing a macro conclusion.",
+    "stance": "Contained depreciation",
+    "evidence_coverage": "medium",
+    "confidence": "medium",
+    "forecast_id": "fxtry-2026-11-30T00:00:00Z-f842ee36972bf6746a5f3281",
+    "model_version": "empirical-regime-v2.2.0",
+    "data_cutoff": "2026-11-30T00:00:00Z"
   }
 ]
