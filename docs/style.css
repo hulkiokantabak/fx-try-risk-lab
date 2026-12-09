@@ -369,6 +369,23 @@ nav a:hover {
   font-size: 0.79rem;
 }
 
+.monitor-intro {
+  max-width: 62ch;
+  margin-bottom: 1rem;
+  font-size: 0.9rem;
+}
+
+.snapshot-help summary {
+  align-content: center;
+  min-height: 2.75rem;
+}
+
+.snapshot-help p {
+  margin: 0.35rem 0;
+  color: var(--muted);
+  font-size: 0.84rem;
+}
+
 .hero-score {
   display: flex;
   min-width: 0;

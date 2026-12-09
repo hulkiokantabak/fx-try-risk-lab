@@ -12,8 +12,9 @@
     >
     <meta
       name="description"
-      content="Event definitions, forecasting design, validation, source-health rules and limitations for FX TRY Risk Lab."
+      content="How FX TRY Risk Lab estimates Turkish lira depreciation, defines terminal and any-time threshold breaches, validates forecasts and publishes data."
     >
+    <link rel="canonical" href="https://hulkiokantabak.github.io/fx-try-risk-lab/methodology.html">
     <link rel="stylesheet" href="./style.css">
     <script src="./analytics.js" defer></script>
   </head>
@@ -40,18 +41,22 @@
       <section class="prose-hero" aria-labelledby="method-title">
         <div>
           <p class="eyebrow">Methodology · Version 2</p>
-          <h1 id="method-title">A forecast is only useful when its event, evidence and failures are visible.</h1>
+          <h1 id="method-title">How FX TRY Risk Lab estimates Turkish lira depreciation risk</h1>
           <p class="deck">
             FX TRY Risk Lab estimates horizon-specific Turkish lira depreciation risk from an
             empirical USD/TRY history. It publishes the precise event, a frozen data cutoff,
             uncertainty, source condition and out-of-sample diagnostics alongside the result.
           </p>
+          <p class="section-note">This methodology was reviewed on <time datetime="2026-12-09">9 December 2026</time>.
+            See the <a href="./index.html#overview">monitor</a> for the latest assessment and cutoff.</p>
           <nav class="method-nav" aria-label="On this page">
             <a href="#event">1. Event specification</a>
             <a href="#model">2. Forecast mechanism</a>
             <a href="#validation">3. Validation</a>
             <a href="#data">4. Data integrity</a>
+            <a href="#publication">Publication and updates</a>
             <a href="#experts">5. Expert overlay</a>
+            <a href="#limits">6. Limits</a>
           </nav>
         </div>
         <aside class="method-status">
@@ -71,8 +76,15 @@
         <p>
           TRY depreciation is represented by an increase in USD/TRY. For each horizon, the event
           occurs when the future derived ECB USD/TRY reference rate is greater than or equal to
-          the baseline rate multiplied by one plus the horizon threshold. The baseline is the
-          latest common-date ECB EUR/TRY and EUR/USD observation available at publication.
+          the baseline rate multiplied by one plus the horizon threshold. The research monitor
+          derives USD/TRY by dividing EUR/TRY by EUR/USD for each date on which both ECB
+          reference rates are available. The latest common observation sets the baseline.
+        </p>
+        <p>
+          For example, the one-month event requires USD/TRY to be at least 5% above the
+          baseline on exactly the 22nd later aligned observation. The one-month any-time
+          breach event also counts an earlier observed breach, even if the rate finishes
+          below the threshold on day 22.
         </p>
         <p class="callout">
           The baseline is a daily reference rate, not an executable dealer quote. The aligned
@@ -249,14 +261,35 @@
             <caption>Public data families and their role</caption>
             <thead><tr><th scope="col">Source family</th><th scope="col">Evidence</th><th scope="col">Role</th></tr></thead>
             <tbody>
-              <tr><th scope="row">ECB</th><td>EUR/TRY, EUR/USD and peer FX reference rates</td><td>Forecast core and peer context</td></tr>
-              <tr><th scope="row">Cboe</th><td>VIX, VXEEM, VVIX, OVX and GVZ</td><td>Contextual volatility lens</td></tr>
-              <tr><th scope="row">FRED</th><td>US policy rate, Treasury yields and broad dollar index</td><td>Contextual global-macro lens</td></tr>
+              <tr><th scope="row"><a href="https://www.ecb.europa.eu/stats/policy_and_exchange_rates/euro_reference_exchange_rates/html/index.en.html">ECB</a></th><td>EUR/TRY, EUR/USD and peer FX reference rates</td><td>Forecast core and peer context</td></tr>
+              <tr><th scope="row"><a href="https://www.cboe.com/tradable-products/vix/vix-historical-data">Cboe</a></th><td>VIX and other volatility indices</td><td>Contextual volatility lens</td></tr>
+              <tr><th scope="row"><a href="https://fred.stlouisfed.org/series/FEDFUNDS">FRED</a></th><td>Effective federal funds rate, Treasury yields and broad dollar index</td><td>Contextual global-macro lens</td></tr>
               <tr><th scope="row">CBRT</th><td>Policy rate and international reserves</td><td>Contextual domestic lens</td></tr>
               <tr><th scope="row">Public feeds</th><td>Recent TRY, CBRT and inflation headlines</td><td>Context only</td></tr>
             </tbody>
           </table>
         </div>
+      </section>
+
+      <section class="panel prose-card" id="publication">
+        <h2>How the published assessment gets updated</h2>
+        <p>
+          A scheduled weekday job fetches and validates the source data. If a source fails
+          validation, the job can reuse its last good observations while they are within that
+          source's age limit. If either required ECB series is unusable, the build stops and
+          the previous published assessment remains in place.
+        </p>
+        <p>
+          Reloading the monitor reads the latest published files. The page shows when the snapshot
+          was built, the observation cutoff for the USD/TRY model, and separate dates and cache
+          status for each source. A recent build can still include older contextual evidence.
+          If loading fails, try the snapshot directly or return after the next successful publication.
+        </p>
+        <ul>
+          <li><a href="./data/latest.json">Latest published snapshot</a> for the forecast ID, cutoff, estimates and input status.</li>
+          <li><a href="./data/history.json">Publication history</a> for the record of published assessments.</li>
+          <li><a href="./data/forecast_ledger.json">Forecast ledger</a> for issued estimates and resolved outcomes.</li>
+        </ul>
       </section>
 
       <section class="panel prose-card" id="experts">

@@ -12,8 +12,9 @@
     >
     <meta
       name="description"
-      content="A transparent, horizon-specific research monitor for Turkish lira depreciation risk, data health, evidence and forecast validation."
+      content="Research monitor for Turkish lira depreciation with USD/TRY threshold estimates, ECB reference-rate data, source freshness and a public validation record."
     >
+    <link rel="canonical" href="https://hulkiokantabak.github.io/fx-try-risk-lab/">
     <link rel="stylesheet" href="./style.css">
     <script src="./analytics.js" defer></script>
   </head>
@@ -57,6 +58,13 @@
         <div class="hero-copy">
           <p class="eyebrow">USD/TRY · Horizon-specific event monitor</p>
           <h1 id="page-title">Turkish lira risk, with the evidence attached.</h1>
+          <p class="event-copy monitor-intro">
+            FX TRY Risk Lab estimates the chance that the daily USD/TRY reference rate rises by a
+            specified amount over one of five horizons, from one week to one year. The model uses
+            European Central Bank (ECB) exchange-rate history. The
+            <a href="./methodology.html#event">event definitions</a> explain exactly what counts as
+            a breach.
+          </p>
           <div class="stance-line">
             <span class="signal-chip" id="house-call-title">Loading…</span>
             <span id="generated-at">Waiting for snapshot</span>
@@ -89,6 +97,19 @@
             <span>Evidence coverage <strong id="briefing-coverage">—</strong></span>
             <span>Data <strong id="briefing-caveat">—</strong></span>
           </div>
+          <details class="snapshot-help">
+            <summary>Help with updates and data dates</summary>
+            <p>Reloading the page reads the latest published snapshot and history. The publisher's
+              scheduled weekday job fetches source data and builds the assessment independently.</p>
+            <p><strong>Snapshot built</strong> is when the assessment was generated.
+              <strong>Observation cutoff</strong> is the date of the latest common ECB reference
+              observation used. <a href="#sources">Source health</a> shows the date and fallback status
+              of each feed.</p>
+            <p>If the page fails to load, try reloading or open the
+              <a href="./data/latest.json">published snapshot</a> directly. If a build cannot verify
+              its required data, the previous snapshot stays available.
+              <a href="./methodology.html#publication">How publishing and recovery work</a>.</p>
+          </details>
         </aside>
       </section>
 
