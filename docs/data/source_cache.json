@@ -5,10 +5,6 @@
       "label": "ECB EUR/TRY",
       "payload": [
         {
-          "observed_at": "2007-05-31T00:00:00",
-          "value": 1.7775
-        },
-        {
           "observed_at": "2007-06-01T00:00:00",
           "value": 1.7638
         },
@@ -20003,13 +19999,17 @@
         {
           "observed_at": "2026-12-08T00:00:00",
           "value": 55.3539
+        },
+        {
+          "observed_at": "2026-12-09T00:00:00",
+          "value": 55.5669
         }
       ],
-      "fetched_at": "2026-12-08T18:29:13Z",
-      "last_attempt_at": "2026-12-08T18:29:13Z",
-      "latest_observation": "2026-12-08T00:00:00Z",
+      "fetched_at": "2026-12-09T21:01:17Z",
+      "last_attempt_at": "2026-12-09T21:01:17Z",
+      "latest_observation": "2026-12-09T00:00:00Z",
       "item_count": 5000,
-      "checksum_sha256": "4cccb84ed4c2e67e9e9d2f67c747d6d87bb393124796e68c18509b95cb654c41",
+      "checksum_sha256": "bb7de3498147fcdb6df44bab31eb25ff28b1fef2ed98ec50dfc5cf4f1ff079a6",
       "status": "fresh",
       "used_cache": false,
       "stale_after_days": 10,
@@ -20018,10 +20018,6 @@
     "ecb_eurusd": {
       "label": "ECB EUR/USD",
       "payload": [
-        {
-          "observed_at": "2007-07-02T00:00:00",
-          "value": 1.3588
-        },
         {
           "observed_at": "2007-07-03T00:00:00",
           "value": 1.3601
@@ -39929,13 +39925,17 @@
         {
           "observed_at": "2026-12-08T00:00:00",
           "value": 1.0846
+        },
+        {
+          "observed_at": "2026-12-09T00:00:00",
+          "value": 1.088
         }
       ],
-      "fetched_at": "2026-12-08T18:29:21Z",
-      "last_attempt_at": "2026-12-08T18:29:21Z",
-      "latest_observation": "2026-12-08T00:00:00Z",
+      "fetched_at": "2026-12-09T21:01:20Z",
+      "last_attempt_at": "2026-12-09T21:01:20Z",
+      "latest_observation": "2026-12-09T00:00:00Z",
       "item_count": 4978,
-      "checksum_sha256": "af1f78d4bd5f8eec13973e77ac2e93ccb28bc44dab4ceb33607cd858ae94bb02",
+      "checksum_sha256": "f39f525d4e4defe297fd0829ede8ec395b6d8962783cfb0d19262925a801a10a",
       "status": "fresh",
       "used_cache": false,
       "stale_after_days": 10,
@@ -39944,14 +39944,6 @@
     "ecb_eurzar": {
       "label": "ECB EUR/ZAR",
       "payload": [
-        {
-          "observed_at": "2023-10-19T00:00:00",
-          "value": 20.1992
-        },
-        {
-          "observed_at": "2023-10-20T00:00:00",
-          "value": 20.1857
-        },
         {
           "observed_at": "2023-10-23T00:00:00",
           "value": 20.1995
@@ -43143,29 +43135,29 @@
         {
           "observed_at": "2026-12-07T00:00:00",
           "value": 18.9007
+        },
+        {
+          "observed_at": "2026-12-08T00:00:00",
+          "value": 18.8969
+        },
+        {
+          "observed_at": "2026-12-09T00:00:00",
+          "value": 18.9299
         }
       ],
-      "fetched_at": "2026-12-07T19:36:27Z",
-      "last_attempt_at": "2026-12-08T18:29:29Z",
-      "latest_observation": "2026-12-07T00:00:00Z",
+      "fetched_at": "2026-12-09T21:01:24Z",
+      "last_attempt_at": "2026-12-09T21:01:24Z",
+      "latest_observation": "2026-12-09T00:00:00Z",
       "item_count": 800,
-      "checksum_sha256": "f9e9c5e67a368c903987a605bf87c9db5c8bb676f5b6848b1e00a0439fd832c6",
-      "status": "cached_fallback",
-      "used_cache": true,
+      "checksum_sha256": "5deeb0fb7d7d8577b78393af71d9ee323c648d39b72205b17bf3cbb6f3688dda",
+      "status": "fresh",
+      "used_cache": false,
       "stale_after_days": 10,
-      "last_error": "Fetch failed for https://data-api.ecb.europa.eu/service/data/EXR/D.ZAR.EUR.SP00.A?lastNObservations=800&format=csvdata: HTTP Error 503: Service Temporarily Unavailable"
+      "last_error": null
     },
     "ecb_eurbrl": {
       "label": "ECB EUR/BRL",
       "payload": [
-        {
-          "observed_at": "2023-10-19T00:00:00",
-          "value": 5.352
-        },
-        {
-          "observed_at": "2023-10-20T00:00:00",
-          "value": 5.355
-        },
         {
           "observed_at": "2023-10-23T00:00:00",
           "value": 5.3524
@@ -46357,25 +46349,29 @@
         {
           "observed_at": "2026-12-07T00:00:00",
           "value": 6.1798
+        },
+        {
+          "observed_at": "2026-12-08T00:00:00",
+          "value": 6.2513
+        },
+        {
+          "observed_at": "2026-12-09T00:00:00",
+          "value": 6.1893
         }
       ],
-      "fetched_at": "2026-12-07T19:36:33Z",
-      "last_attempt_at": "2026-12-08T18:29:31Z",
-      "latest_observation": "2026-12-07T00:00:00Z",
+      "fetched_at": "2026-12-09T21:01:27Z",
+      "last_attempt_at": "2026-12-09T21:01:27Z",
+      "latest_observation": "2026-12-09T00:00:00Z",
       "item_count": 800,
-      "checksum_sha256": "0c0bf24119199add0e8eae173fa54d920e393a9b4d6afeacf930b82cf921f3ec",
-      "status": "cached_fallback",
-      "used_cache": true,
+      "checksum_sha256": "bf3ec07b8fc6eece58595bdc7794c9cc76c1f8a6f7fc252b48757ea995788017",
+      "status": "fresh",
+      "used_cache": false,
       "stale_after_days": 10,
-      "last_error": "Fetch failed for https://data-api.ecb.europa.eu/service/data/EXR/D.BRL.EUR.SP00.A?lastNObservations=800&format=csvdata: HTTP Error 503: Service Temporarily Unavailable"
+      "last_error": null
     },
     "ecb_eurhuf": {
       "label": "ECB EUR/HUF",
       "payload": [
-        {
-          "observed_at": "2023-10-20T00:00:00",
-          "value": 383.05
-        },
         {
           "observed_at": "2023-10-23T00:00:00",
           "value": 381.98
@@ -49571,13 +49567,17 @@
         {
           "observed_at": "2026-12-08T00:00:00",
           "value": 368.8
+        },
+        {
+          "observed_at": "2026-12-09T00:00:00",
+          "value": 368.08
         }
       ],
-      "fetched_at": "2026-12-08T18:29:33Z",
-      "last_attempt_at": "2026-12-08T18:29:33Z",
-      "latest_observation": "2026-12-08T00:00:00Z",
+      "fetched_at": "2026-12-09T21:01:31Z",
+      "last_attempt_at": "2026-12-09T21:01:31Z",
+      "latest_observation": "2026-12-09T00:00:00Z",
       "item_count": 800,
-      "checksum_sha256": "dabee271a71ce0efb0254a4db3f6b1d58481ec616fa5f0dc79480d51c17e4d10",
+      "checksum_sha256": "08a1ed93472974e2dbc664f3ce2637fdf382b2f6a4eea5b8c17f75968ec7d318",
       "status": "fresh",
       "used_cache": false,
       "stale_after_days": 10,
@@ -49586,10 +49586,6 @@
     "ecb_eurpln": {
       "label": "ECB EUR/PLN",
       "payload": [
-        {
-          "observed_at": "2023-10-20T00:00:00",
-          "value": 4.4653
-        },
         {
           "observed_at": "2023-10-23T00:00:00",
           "value": 4.459
@@ -52785,13 +52781,17 @@
         {
           "observed_at": "2026-12-08T00:00:00",
           "value": 4.4483
+        },
+        {
+          "observed_at": "2026-12-09T00:00:00",
+          "value": 4.4498
         }
       ],
-      "fetched_at": "2026-12-08T18:29:35Z",
-      "last_attempt_at": "2026-12-08T18:29:35Z",
-      "latest_observation": "2026-12-08T00:00:00Z",
+      "fetched_at": "2026-12-09T21:01:33Z",
+      "last_attempt_at": "2026-12-09T21:01:33Z",
+      "latest_observation": "2026-12-09T00:00:00Z",
       "item_count": 800,
-      "checksum_sha256": "0f40db6ccb9e587a03dc2cab092c13de0e9ca5f8c7f77e55003240a63798053b",
+      "checksum_sha256": "6591e0e4884f2e1e94d17c74193fb16553568ff907207a6749fcf463f08723b2",
       "status": "fresh",
       "used_cache": false,
       "stale_after_days": 10,
@@ -52800,10 +52800,6 @@
     "cboe_vix": {
       "label": "CBOE VIX",
       "payload": [
-        {
-          "observed_at": "2023-11-01T00:00:00",
-          "value": 16.87
-        },
         {
           "observed_at": "2023-11-02T00:00:00",
           "value": 15.66
@@ -55999,13 +55995,17 @@
         {
           "observed_at": "2026-12-07T00:00:00",
           "value": 23.26
+        },
+        {
+          "observed_at": "2026-12-08T00:00:00",
+          "value": 21.83
         }
       ],
-      "fetched_at": "2026-12-08T18:31:42Z",
-      "last_attempt_at": "2026-12-08T18:31:42Z",
-      "latest_observation": "2026-12-07T00:00:00Z",
+      "fetched_at": "2026-12-09T21:03:40Z",
+      "last_attempt_at": "2026-12-09T21:03:40Z",
+      "latest_observation": "2026-12-08T00:00:00Z",
       "item_count": 800,
-      "checksum_sha256": "8e0796f97cb6fac13beafdd86fd252cedb5c1e85285bb175565b77b973dfdb54",
+      "checksum_sha256": "ecee225f5275008b625659a394beb4f188223b671420b11bd9558d3c1633c19b",
       "status": "fresh",
       "used_cache": false,
       "stale_after_days": 10,
@@ -56014,10 +56014,6 @@
     "cboe_vix9d": {
       "label": "CBOE VIX9D",
       "payload": [
-        {
-          "observed_at": "2023-09-29T00:00:00",
-          "value": 17.2
-        },
         {
           "observed_at": "2023-10-02T00:00:00",
           "value": 17.61
@@ -59213,13 +59209,17 @@
         {
           "observed_at": "2026-12-07T00:00:00",
           "value": 25.38
+        },
+        {
+          "observed_at": "2026-12-08T00:00:00",
+          "value": 23.37
         }
       ],
-      "fetched_at": "2026-12-08T18:31:42Z",
-      "last_attempt_at": "2026-12-08T18:31:42Z",
-      "latest_observation": "2026-12-07T00:00:00Z",
+      "fetched_at": "2026-12-09T21:03:40Z",
+      "last_attempt_at": "2026-12-09T21:03:40Z",
+      "latest_observation": "2026-12-08T00:00:00Z",
       "item_count": 800,
-      "checksum_sha256": "95b65a1e227d164f4264f3c6e55666bc2b8dc274d19913c33d8263774310229d",
+      "checksum_sha256": "7182564bad455f31b54d6efcc6054d82725fed231348608a06f8191928ab339f",
       "status": "fresh",
       "used_cache": false,
       "stale_after_days": 10,
@@ -59228,10 +59228,6 @@
     "cboe_vvix": {
       "label": "CBOE VVIX",
       "payload": [
-        {
-          "observed_at": "2023-09-29T00:00:00",
-          "value": 94.1
-        },
         {
           "observed_at": "2023-10-02T00:00:00",
           "value": 95.39
@@ -62427,13 +62423,17 @@
         {
           "observed_at": "2026-12-07T00:00:00",
           "value": 105.57
+        },
+        {
+          "observed_at": "2026-12-08T00:00:00",
+          "value": 100.78
         }
       ],
-      "fetched_at": "2026-12-08T18:31:42Z",
-      "last_attempt_at": "2026-12-08T18:31:42Z",
-      "latest_observation": "2026-12-07T00:00:00Z",
+      "fetched_at": "2026-12-09T21:03:40Z",
+      "last_attempt_at": "2026-12-09T21:03:40Z",
+      "latest_observation": "2026-12-08T00:00:00Z",
       "item_count": 800,
-      "checksum_sha256": "4c4145413f996ac9ce9d9b8c2dab730e120089829fc2ab61880becb9078c5947",
+      "checksum_sha256": "85b84c9b97fc13fde82786462e59b5e3b57f0e81b5c1ce9c766780a665577255",
       "status": "fresh",
       "used_cache": false,
       "stale_after_days": 10,
@@ -62442,10 +62442,6 @@
     "cboe_vxeem": {
       "label": "CBOE VXEEM",
       "payload": [
-        {
-          "observed_at": "2023-09-29T00:00:00",
-          "value": 18.74
-        },
         {
           "observed_at": "2023-10-02T00:00:00",
           "value": 19.38
@@ -65641,13 +65637,17 @@
         {
           "observed_at": "2026-12-07T00:00:00",
           "value": 33.77
+        },
+        {
+          "observed_at": "2026-12-08T00:00:00",
+          "value": 31.14
         }
       ],
-      "fetched_at": "2026-12-08T18:31:42Z",
-      "last_attempt_at": "2026-12-08T18:31:42Z",
-      "latest_observation": "2026-12-07T00:00:00Z",
+      "fetched_at": "2026-12-09T21:03:40Z",
+      "last_attempt_at": "2026-12-09T21:03:40Z",
+      "latest_observation": "2026-12-08T00:00:00Z",
       "item_count": 800,
-      "checksum_sha256": "80ea228755f77f04c82be7d80e9b62a6d4d0429ab2cbf4ea7084db6a5567f22d",
+      "checksum_sha256": "0f94d1b7ea583e53508be7fac5dd3152bcfd93a1ef35255d8f179ba1693d7ddc",
       "status": "fresh",
       "used_cache": false,
       "stale_after_days": 10,
@@ -65656,10 +65656,6 @@
     "cboe_ovx": {
       "label": "CBOE OVX",
       "payload": [
-        {
-          "observed_at": "2023-09-29T00:00:00",
-          "value": 32.24
-        },
         {
           "observed_at": "2023-10-02T00:00:00",
           "value": 32.0
@@ -68855,13 +68851,17 @@
         {
           "observed_at": "2026-12-07T00:00:00",
           "value": 40.92
+        },
+        {
+          "observed_at": "2026-12-08T00:00:00",
+          "value": 38.65
         }
       ],
-      "fetched_at": "2026-12-08T18:31:43Z",
-      "last_attempt_at": "2026-12-08T18:31:43Z",
-      "latest_observation": "2026-12-07T00:00:00Z",
+      "fetched_at": "2026-12-09T21:03:40Z",
+      "last_attempt_at": "2026-12-09T21:03:40Z",
+      "latest_observation": "2026-12-08T00:00:00Z",
       "item_count": 800,
-      "checksum_sha256": "77664cdd66f6447e4ffd1d5e39b3877b48a136dab71f48be58d88308cb113a78",
+      "checksum_sha256": "7c4aef4f982a5ff2f5d0b1d2c37e941484a3d7ab1e291792d5635e358a6a803e",
       "status": "fresh",
       "used_cache": false,
       "stale_after_days": 10,
@@ -68870,10 +68870,6 @@
     "cboe_gvz": {
       "label": "CBOE GVZ",
       "payload": [
-        {
-          "observed_at": "2023-09-29T00:00:00",
-          "value": 12.94
-        },
         {
           "observed_at": "2023-10-02T00:00:00",
           "value": 14.13
@@ -72069,13 +72065,17 @@
         {
           "observed_at": "2026-12-07T00:00:00",
           "value": 30.28
+        },
+        {
+          "observed_at": "2026-12-08T00:00:00",
+          "value": 29.64
         }
       ],
-      "fetched_at": "2026-12-08T18:31:43Z",
-      "last_attempt_at": "2026-12-08T18:31:43Z",
-      "latest_observation": "2026-12-07T00:00:00Z",
+      "fetched_at": "2026-12-09T21:03:41Z",
+      "last_attempt_at": "2026-12-09T21:03:41Z",
+      "latest_observation": "2026-12-08T00:00:00Z",
       "item_count": 800,
-      "checksum_sha256": "4899397e71d9dccb9c3962b10ebd8740efff87a04efae29b746b9a6774018d81",
+      "checksum_sha256": "bb147018f8303a7dc8e71cbf94ceebf142d9f363a658b26862e4aeb957645064",
       "status": "fresh",
       "used_cache": false,
       "stale_after_days": 10,
@@ -72317,8 +72317,8 @@
           "value": 36.0
         }
       ],
-      "fetched_at": "2026-12-08T18:31:43Z",
-      "last_attempt_at": "2026-12-08T18:31:43Z",
+      "fetched_at": "2026-12-09T21:03:41Z",
+      "last_attempt_at": "2026-12-09T21:03:41Z",
       "latest_observation": "2026-10-23T00:00:00Z",
       "item_count": 58,
       "checksum_sha256": "18db1c34835c6373e598f3495a8c6b2c064cfabfd5587319132c1b233bb6d49e",
@@ -72376,14 +72376,14 @@
         ]
       },
       "fetched_at": "2026-11-11T14:26:27Z",
-      "last_attempt_at": "2026-12-08T18:31:47Z",
+      "last_attempt_at": "2026-12-09T21:03:45Z",
       "latest_observation": "2026-10-30T00:00:00Z",
       "item_count": 10,
       "checksum_sha256": "338ea145564c9dac9d87ecf594b3e44243268e6461619f1dd2b7d62d86512059",
       "status": "cached_fallback",
       "used_cache": true,
       "stale_after_days": 45,
-      "last_error": "latest observation is 1251.8 days old; freshness gate is 45 days"
+      "last_error": "latest observation is 1252.9 days old; freshness gate is 45 days"
     },
     "google_news_rss": {
       "label": "Google News RSS",
@@ -72394,29 +72394,29 @@
           "published_at": "2026-12-03T10:58:02"
         },
         {
-          "title": "Turkish Lira: Inflation pressures ease but December rate cut unlikely - ING - FXStreet",
-          "link": "https://news.google.com/rss/articles/CBMitgFBVV95cUxOTEc1YnRjVXdIVHhxSjdySWhUTE5OdXhqSzhOTjFtUVNPbExHZUZ5TFlsMHR2QXZsSVV1ZnJvS2xIQ1R0SmMwRFFMdGFnUjJZZ2NaUGdWOElzX0FmM2paNXY0RTBDRHFNYXZlTmhDcUZFbmpzajlUWHkzbFdhMjZUVzNTRkI5eTBwN09wTDZvS1RhbkJKQlljVzhmOWs4cmY5REluUHBrNmI5ekxkb3JHWi1VMnoxUQ?oc=5",
-          "published_at": "2026-12-03T13:04:34"
-        },
-        {
-          "title": "Turkey Prices Quicken for Second Straight Month in November - Bloomberg",
-          "link": "https://news.google.com/rss/articles/CBMitgFBVV95cUxQWjhseGI0Uy1iYWZoRFBkcTJKOGMtc1MtSC1INlZYdnFJMmNmVklXYUVLNjVRT3l3Njd2ejlPekg3d1otbi1mdUEwdjVnTDVNa1NMcDlzdHNiQXhvUzZqZUtHRmc5SFZBWTRscTVHT0lqVDAzZzliR2NnSW9VV3hTZTFLTm9hbmxaUVlhdlE0UzFkNHRLcl9KajRFb1ZjZUJ4VW1JNG1Bd0pGLUVUYUpQRU4yVk9hQQ?oc=5",
-          "published_at": "2026-12-03T08:00:04"
-        },
-        {
           "title": "Turkey\u2019s annual inflation rises back above 30 percent in November - Turkish Minute",
           "link": "https://news.google.com/rss/articles/CBMiqgFBVV95cUxORGxHVXlwdl9mYmhucld0emdGQzh0SmpNOTQxbEhlZnk0X21HUkp1N3pZWGdCT0tpRlFRdWRkWjQ1d2V4Q0Y5MlFRa2dJbTh0SlJwbWpBZDZnQjdOQ0FSbll5cG9TemxuUC1mSmlORTBiU3VkdGdZc0g4MG9XN3FOT2pLWmx5bjBQUXhNWXlENWdwelh4bk5DQ01ORG8wNlUxLTVCUU9ESE1FUdIBrwFBVV95cUxPN1pldzB3NFZSa3VVUURVT0NfMDh1cTBBYXJEZENQVjhMVnZRdzdQSVpMUTJEdEktek5QRXE5bkU2WGZRcUVyNlJwM0ZiVzU2VV96Z24xY3BubXc5VFV0b2d5YlZxUGZFQU51TFlHSVhzTnpoc1RkNndPaEczSUN2bkRiOWt4MVhsQ1A0S3FKNkdPQ2d0a2wyWHd2N01NaFIwUG43MEd3UmFTd1ZhbnFJ?oc=5",
           "published_at": "2026-12-03T09:36:22"
         },
         {
-          "title": "Turkish Lira: December rate cut unlikely despite easing inflation pressures - ING - www.tmgm.com",
-          "link": "https://news.google.com/rss/articles/CBMi1gFBVV95cUxOd3BtNlB2WHdCdlVFSjY5MnlEN081Yk9GdXg0NVh5elJEVE1zV3hkN3hKVWo5NVBpNFA3WWlkRHp5aE54dVgtWnA2bnFKYWR2X1hjcnNRRVVOMENOM0FZWkRRVUs2SjVaeEpaS0xhN1RwV0NjcW04LWdSWVNqVFByOTY5T3B3UnotMVNWNkRsS3hvQ0YtT1psQ1Nkb2c2VHYzTkk1Z3UwSkM3MjlmYXl4d0xxOWhTQTlrNXBQaUU5RWVaNmk2R2JMbkloUS1FVFFPYXQ5UmFR?oc=5",
-          "published_at": "2026-12-03T15:16:47"
+          "title": "Turkey Prices Quicken for Second Straight Month in November - Bloomberg.com",
+          "link": "https://news.google.com/rss/articles/CBMitgFBVV95cUxQWjhseGI0Uy1iYWZoRFBkcTJKOGMtc1MtSC1INlZYdnFJMmNmVklXYUVLNjVRT3l3Njd2ejlPekg3d1otbi1mdUEwdjVnTDVNa1NMcDlzdHNiQXhvUzZqZUtHRmc5SFZBWTRscTVHT0lqVDAzZzliR2NnSW9VV3hTZTFLTm9hbmxaUVlhdlE0UzFkNHRLcl9KajRFb1ZjZUJ4VW1JNG1Bd0pGLUVUYUpQRU4yVk9hQQ?oc=5",
+          "published_at": "2026-12-03T08:00:04"
         },
         {
-          "title": "AED to TRY Price Prediction for 2027\u20132030 - Markets.com",
-          "link": "https://news.google.com/rss/articles/CBMiekFVX3lxTE9fUzh4eXRxdGcwUm9Tcm53UTJqb09SWnZ0Vkhpc3lid01hV1M5SnN2Mkl0TGVnbXFSamt3MWhSN0V3MTlGbFI0d05RX3ozTmV5bkhCR2owOWplbGsyT1plZm16WldFTHhVSUZXVGlZZ1NONGxaUXg4Q29n?oc=5",
-          "published_at": "2026-12-06T16:01:00"
+          "title": "Turkish Lira: Inflation pressures ease but December rate cut unlikely - ING - tmgm.com",
+          "link": "https://news.google.com/rss/articles/CBMi1AFBVV95cUxPWldEeWNOWUJPNDQ1WHNBaTMxTlBjY04ybEVuX25pSmdaT3N0OGJxbjItOFM0RVY3LThtX2pMZi1mTHowWElQZnNkUjR5Q1lhdm50LVpJVHJXbmwxTjRYeWlSYjM5NXRfMDdqSHBuVWRETjFGSlJwWUxkMUJkdURwMldxYW9NRm5HSXpnbDh1NmxWNmM1SXR4dmZ0WFZkZUpqaXFkM1ZJTzhtVkxUYUVRLVh1TlZRaHJGR1lIVDlyZ0JkeEYwMUFmTkd0TGRBYm1PY3c4SQ?oc=5",
+          "published_at": "2026-12-03T14:04:20"
+        },
+        {
+          "title": "Turkish Central Bank to defend lira, sustain disinflation amid global market turmoil: Governor - Anadolu Ajans\u0131",
+          "link": "https://news.google.com/rss/articles/CBMizgFBVV95cUxQU0dDTUw3bUQwM0NUaG1aVHdXeUszU2VHUkw2QkxQS2o0Z2JmdWR1MS0yN1dXeUJnUlk5SlduNi1ud2M0VzgybG0yVnlLU1pGRFNWbnBNZDJQTHpMdk1rNlJQMkZIdTF6V01KaVZRcldTODM0NGtwOEEyRnR3QnhwRlk5amVmbjBNMWd1RTZYRHFJeWhBaVc0eDRQOF9GRDYwNERTbENXaHhUbGN1QkdkaUpXVmM2VS1LNFdrSFZsazdMTWlnUm1OVFhsVHkyUQ?oc=5",
+          "published_at": "2026-11-23T08:00:00"
+        },
+        {
+          "title": "Financing Ambition amid Crisis: Turkey's Economic Challenges, Strategic Partnerships, and Regional Power Projection - Moshe Dayan Center",
+          "link": "https://news.google.com/rss/articles/CBMiswFBVV95cUxNX2VDbURoYllsMVNLTWh5eW56cVZ3ZVJvdFNxa2ZNcEZJNmhzc25yZTdnbjBSazhxZnFiY1RwWGF6dFpCc3pWNlVWZGtYcEptVVVZUm8wQmFGd3FaeDZDNk1iald5SnF5bjEtWHlxS1pjUnVkVmlEbnhTMjhCTV9SZG9QX0VCM21jaUZLUENzNjNYOTNwazhIZVRGYklacVZLUDRPNTR1dzJVajFROHVHU2VCRQ?oc=5",
+          "published_at": "2026-08-17T07:00:00"
         },
         {
           "title": "Turkish central bank raises inflation forecasts citing war effects | Daily Sabah - Daily Sabah",
@@ -72424,9 +72424,9 @@
           "published_at": "2026-11-12T08:00:00"
         },
         {
-          "title": "Financing Ambition amid Crisis: Turkey's Economic Challenges, Strategic Partnerships, and Regional Power Projection - Moshe Dayan Center",
-          "link": "https://news.google.com/rss/articles/CBMiswFBVV95cUxNX2VDbURoYllsMVNLTWh5eW56cVZ3ZVJvdFNxa2ZNcEZJNmhzc25yZTdnbjBSazhxZnFiY1RwWGF6dFpCc3pWNlVWZGtYcEptVVVZUm8wQmFGd3FaeDZDNk1iald5SnF5bjEtWHlxS1pjUnVkVmlEbnhTMjhCTV9SZG9QX0VCM21jaUZLUENzNjNYOTNwazhIZVRGYklacVZLUDRPNTR1dzJVajFROHVHU2VCRQ?oc=5",
-          "published_at": "2026-08-17T07:00:00"
+          "title": "Turkish Lira: Can easing inflation pressures pave the way for a December rate cut? Unlikely, says ING - www.tmgm.com",
+          "link": "https://news.google.com/rss/articles/CBMi2AFBVV95cUxPZlNTVTdrYWNMQnZ2bnJDcmRPRFBDTlZsYjVuYjdKdlctWjdCVVRwZFZTbi1PS0VtaWh1VGw2LW90bDhSaUtUVldFM3BrTHNQVFowMFpoTENienl6SEU1Y0hhSzUxZG5qMnR5T1YtcXJYNlZIM3BBLVFjYlRpRnZ1ZkNQNWNZdmJLdU81M0dOT0F3UE1BLVk5Zkp4VmZFOXlHTVc0YnNORG9taFlxcTFVOXF5d1RhVkVUUjRtRXlHRGVjQUJ3ZDExaWtQTFA5N3VYXzRwN1hiSW4?oc=5",
+          "published_at": "2026-12-03T13:08:03"
         },
         {
           "title": "Turkish habit of stashing gold 'under the pillow' hurts economy, government says - NPR",
@@ -72449,14 +72449,19 @@
           "published_at": "2026-10-05T07:00:00"
         },
         {
+          "title": "Turkey Raises Inflation Forecasts on War, Fund-Rout Effects - Bloomberg.com",
+          "link": "https://news.google.com/rss/articles/CBMisAFBVV95cUxPYm5tN3dQeXJaem96Ulh3RFUxVjB0VlBQZ05xa2VmWHRTWUpCWGhQaXN3NnNiaThwSnFCam04ZzU4VWJmNm1nU0pnbkU0Q0hJbkI1UmtQa0pIM241TFNFNlY3T0F3S2dad2dxUERDbUg5QmJjbmw1T3RUWEhiZ1lIQ19RS2ZLVXdmdXQ0Wm9OOEJkNWM4M09iTXVwVGtMejdhUGVfeEJDSGdaN1RoM3RJVg?oc=5",
+          "published_at": "2026-11-12T08:00:00"
+        },
+        {
           "title": "Turkey\u2019s central bank raises year-end inflation forecast to 29.5 percent - Turkish Minute",
           "link": "https://news.google.com/rss/articles/CBMiswFBVV95cUxQeG1aa0ZoQzJWTVA4dHRYazFzT2FxVHlmb0k0c2VhTDllc2ZxNm91a0g4ejgzZ3c3S252a2RjMDYybHI1NngwQzNhMW05cTgwZzk1T3NJUWpKem8zS3ZLd3hoM3pTcGl4WnFRN0ppazY1YjN2bkkwSHdtX0Z4Z1F5ank2OGZQTTBFdXRVUEwydFJOd3NJWW5qNndvOWRKVkZTXy0zZE5raXN6WV9HRUVsNE9DQdIBuAFBVV95cUxNTnBublJQSGVzMmU0SGc5WmNka0pDazNtUzhPTFBRVkEzd1kyMzV4Njg5WjFUN2V0WDJ6NXpNWlpleXNhbElNTlRwdXh1Vk5xS1Q2bS14VUFNSjVkTlh2ZDlfbnBFZFE2b3NIUllSYlgzMm1FOGpzYUd2LWpTNnRHRV9acldVaGFXTUt6ckNFNHhkcmlCQWQ2NFIzMEwxelRGRHREQ0NMRXA0WnJfYkxyZk9MNEFZaHMz?oc=5",
           "published_at": "2026-11-12T08:00:00"
         },
         {
-          "title": "Turkey Raises Inflation Forecasts on War, Fund-Rout Effects - Bloomberg.com",
-          "link": "https://news.google.com/rss/articles/CBMisAFBVV95cUxPYm5tN3dQeXJaem96Ulh3RFUxVjB0VlBQZ05xa2VmWHRTWUpCWGhQaXN3NnNiaThwSnFCam04ZzU4VWJmNm1nU0pnbkU0Q0hJbkI1UmtQa0pIM241TFNFNlY3T0F3S2dad2dxUERDbUg5QmJjbmw1T3RUWEhiZ1lIQ19RS2ZLVXdmdXQ0Wm9OOEJkNWM4M09iTXVwVGtMejdhUGVfeEJDSGdaN1RoM3RJVg?oc=5",
-          "published_at": "2026-11-12T08:00:00"
+          "title": "Turkish Lira: December rate cut remains unlikely despite easing inflation pressures - ING - tmgm.com",
+          "link": "https://news.google.com/rss/articles/CBMi2AFBVV95cUxPY0tIVmktVEVaTnpqM05jenF4MzRWS3RmYmF1OWtPbUFQQkU5eHh6N0NVRE5PUXdoLXBhZGsxZEdlcndTXzUwMGhONVZ0YlZaT182S3FsVEQ4WlJldmVUX2dIUzNhOUpKa3Mwa05iUzhHejlkQl9oODBuTmdlTHpQVWR3bGdycElIdFRxUVMyOFp2LU9OelhFdURIYkFTcUJDSE1HdXVSWElONTNFWkxCcEdlaDRsSFcxaFBiZXNvZlRWTGMzNkI1NGFDZnl4RU93amp2RExNTHg?oc=5",
+          "published_at": "2026-12-03T15:21:32"
         },
         {
           "title": "Dollar steady as traders await key US inflation data - Reuters",
@@ -72479,11 +72484,6 @@
           "published_at": "2026-11-03T08:00:00"
         },
         {
-          "title": "OECD raises Turkey inflation forecast, trims growth outlook - Reuters",
-          "link": "https://news.google.com/rss/articles/CBMisgFBVV95cUxNM3VyZUFFSzh2MThMT2tXNW1PeTNhcmY0WlFLcUdzLW1vWG9uYlhIaC1uekZGX2xrYk5FUExtaEswQ0ZjQk1QNk5hU2haYkFlbWx2Z0ZtU2xsaTNVVzJhc3dvUUEzcUdOZDdPSnQwODFTUktXX3YyWDVvT20wVG5TZDlGVFV3bHgxZnFlczF2aTNJbFdvU21Ya3N2cWZ1VEhndlBKXzYyNS1UbGNZZFpxTnVn?oc=5",
-          "published_at": "2026-09-23T07:00:00"
-        },
-        {
           "title": "IMF raises Turkey\u2019s inflation forecast to 31.2 percent - Turkish Minute",
           "link": "https://news.google.com/rss/articles/CBMimwFBVV95cUxPUVRYMkhzaGRSMVJZSFRCYjhDTU4tejRYWGJaRmpteDNDRjVSLU4tX0FTNG9sWTNYVVJKdTk2ZkozOUdiOXBIY0RzZ2xTQXVWZTIzd0tJR0hUbG5NWmxlYjV1WG9fWmlWRmJ2bEhSTGpfbmNvS0Z5dkppRmhpNmZQcWxoaFBid2xBZkZvNjZNcE03QVZsV3JWVHA3UdIBoAFBVV95cUxNbnZNMkp3a0RWeUpHX2ZPRjloZ2JSZU5acGFDZkxSTTBoWmMxVjRWcjc1dVEycEN5cExuVlRoM2NWVUI2aTFNcE5qMEczdXcxT2RPSlFaVWxua2J3SVZZMWRkV0ZONFRfOEZWaEhvMnAyeG1vRHBjTGRBLUlraXpzQ1B5WjdBSUx0eU9Yc2J4WEh4SGR6MFNJdk8tOGQ2SjR1?oc=5",
           "published_at": "2026-10-13T07:00:00"
@@ -72492,6 +72492,11 @@
           "title": "Turkey\u2019s annual inflation slows to 29.7 percent in September - Turkish Minute",
           "link": "https://news.google.com/rss/articles/CBMiowFBVV95cUxNaF9EM2dHbHlVLWVvcUp2LUJhZEZiMjJSVnJobFZlZFU0d2t3WEtnRXN4Z0VFQlBpQmxwb2dXeUx4Um1zMWtvdVFnWGNTMk4ycXhhbjJUd3NoZGthVjJJTUpuQTllMGVCN1ZwaDhzZVNPendWSTBRdnRfTjdjdWhrOTBtNmdJOVVkUTdKcm9tZHlqLXVVVng1MEd0VDZxR2p3aVNz0gGoAUFVX3lxTE5DZ2JlU0d2bjQ0WFN2dDIwc0lkaWc4djhkWmtrajk4ZXU5bmxybE04WkVsYXRmbVJxdldvZnFHWk5iNXBBOWs5ZXlzdEZSMGNNbWNwTWhNdDg3c3QyTDVzT3NqckV2Vl9Jbld5X3Q3TFJRVW13MHhqS1E2eGNCRVE3QkhZclVfa0JTN2NUdUNFb1QtaXFadnpLLVh6cEYwZ1FzSjlRdUpTVA?oc=5",
           "published_at": "2026-10-05T07:00:00"
+        },
+        {
+          "title": "OECD raises Turkey inflation forecast, trims growth outlook - Reuters",
+          "link": "https://news.google.com/rss/articles/CBMisgFBVV95cUxNM3VyZUFFSzh2MThMT2tXNW1PeTNhcmY0WlFLcUdzLW1vWG9uYlhIaC1uekZGX2xrYk5FUExtaEswQ0ZjQk1QNk5hU2haYkFlbWx2Z0ZtU2xsaTNVVzJhc3dvUUEzcUdOZDdPSnQwODFTUktXX3YyWDVvT20wVG5TZDlGVFV3bHgxZnFlczF2aTNJbFdvU21Ya3N2cWZ1VEhndlBKXzYyNS1UbGNZZFpxTnVn?oc=5",
+          "published_at": "2026-09-23T07:00:00"
         },
         {
           "title": "Dollar rises, euro slips after ECB rate increase - Reuters",
@@ -72504,21 +72509,16 @@
           "published_at": "2026-10-23T07:00:00"
         },
         {
-          "title": "Ripple\u2019s CEO Says Inflation Will Push Buyers Toward XRP: Does the Data Agree? - 24/7 Wall St.",
-          "link": "https://news.google.com/rss/articles/CBMizgFBVV95cUxOTG1wbERYQ3p6RmV3SzUyZEdIN3JvTEJuakVmRVNDTjZENl9GXzR1YUxOUmRLd2IweC1LdHg5V2pQRVNncWhubEloenJvVzY4T1J5d29iSWJ4Rm15R2xCRzFEOGxFZldCUHpwdUhHQWN5TUJIRDZBbmZHSjh4bVdiMkZscHE0N0x2SXVndUczcUlzd3NJaU81Ul91Sy1aZjBSU0VQbmEyUzVKcXJ3OGYxUy1XalMxQUJycnNYOVgxSTJGS2Q0dFV1cU9ibEY2dw?oc=5",
-          "published_at": "2026-11-26T08:00:00"
-        },
-        {
-          "title": "Turkish annual inflation eases in July, but underlying pressures pick up - ING Think",
-          "link": "https://news.google.com/rss/articles/CBMipgFBVV95cUxQYkFwVVNjb1NrQ3BzVGdfZ25rVWItS1lzXzIwaWVTa2cxeVN4NndCSUl5U3NUd2NMd0c4SGJCNzREN1R4U3pOZTFCdzhnR3FGTHpXek43Z296NU5wVEoyOVhacTJzSmowb2c3UHBwVXg0ZXdqQkNSMDZuZjVxdGxYcmVyYnBNcDN4cktWV0hJaU9lWjhjUEdYVllwZVlnSEVKdUJkb0xR?oc=5",
-          "published_at": "2026-08-03T07:00:00"
+          "title": "Residents\u2019 preference for Turkish lira remains strong despite fund outflows: Central bank - Anadolu Ajans\u0131",
+          "link": "https://news.google.com/rss/articles/CBMixwFBVV95cUxQOVBQVTU3dHY0QVdPdVBIcC1uOGgtcWwxV3V5YS0tNjZXUmVMcVh1VTRJcTgzRllOY1hfbUlTTVNTcURGWDRjU1V5QVliLWZWSUt3NENOOXZjNjZFNGo4dWxEc25RMFphVDNpaDNILW1ySVlIUUlOaWVQT3BZeXhwZEhETXFkRHhaclhVLUdyQnZEQ1o3aVBrQnktbm5uVExtQm5ZbHBtYTZqZ3V4VVVMM2Zyd0JDNG0ycnZUVDlqQkNGQnFNZXZz?oc=5",
+          "published_at": "2026-10-14T07:00:00"
         }
       ],
-      "fetched_at": "2026-12-08T18:31:52Z",
-      "last_attempt_at": "2026-12-08T18:31:52Z",
-      "latest_observation": "2026-12-06T16:01:00Z",
+      "fetched_at": "2026-12-09T21:03:50Z",
+      "last_attempt_at": "2026-12-09T21:03:50Z",
+      "latest_observation": "2026-12-03T15:21:32Z",
       "item_count": 25,
-      "checksum_sha256": "83baba1e77aea07ffc89fb5d8b57597dba5d63b600625d14956f91ae03a3c42e",
+      "checksum_sha256": "5a21fb755806df97dd1ffb5104795b3c3ed40ea8a430e7a918b82a684cdfbd29",
       "status": "fresh",
       "used_cache": false,
       "stale_after_days": 14,
@@ -72528,7 +72528,7 @@
       "label": "reddit_rss",
       "payload": [],
       "fetched_at": "2026-07-10T09:52:55Z",
-      "last_attempt_at": "2026-12-08T18:31:53Z",
+      "last_attempt_at": "2026-12-09T21:03:50Z",
       "latest_observation": null,
       "item_count": 0,
       "checksum_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
@@ -75742,7 +75742,7 @@
         }
       ],
       "fetched_at": "2026-07-13T11:25:42Z",
-      "last_attempt_at": "2026-12-08T18:29:37Z",
+      "last_attempt_at": "2026-12-09T21:01:35Z",
       "latest_observation": "2026-06-01T00:00:00Z",
       "item_count": 800,
       "checksum_sha256": "6dea2cf29aa35bf1d298ffa2f3bbbb5239aea97fd124df59ee71996cd26388a9",
@@ -78956,7 +78956,7 @@
         }
       ],
       "fetched_at": "2026-07-13T11:25:47Z",
-      "last_attempt_at": "2026-12-08T18:30:08Z",
+      "last_attempt_at": "2026-12-09T21:02:06Z",
       "latest_observation": "2026-07-09T00:00:00Z",
       "item_count": 800,
       "checksum_sha256": "06e67bf28f2263881f36a0cd78169e64ad1e39833d04c8670b99a7d1835e72df",
@@ -82170,7 +82170,7 @@
         }
       ],
       "fetched_at": "2026-07-13T11:25:59Z",
-      "last_attempt_at": "2026-12-08T18:30:40Z",
+      "last_attempt_at": "2026-12-09T21:02:38Z",
       "latest_observation": "2026-07-09T00:00:00Z",
       "item_count": 800,
       "checksum_sha256": "ef8747613b324d35028f9884bf5bfbb39a67d2c33a0262b18edb8f515300395a",
@@ -85384,7 +85384,7 @@
         }
       ],
       "fetched_at": "2026-07-13T11:26:03Z",
-      "last_attempt_at": "2026-12-08T18:31:11Z",
+      "last_attempt_at": "2026-12-09T21:03:09Z",
       "latest_observation": "2026-07-02T00:00:00Z",
       "item_count": 800,
       "checksum_sha256": "b550082bd381dd506b38332f52e4c031a951c9b2485c416372a7bf90bfeca593",
@@ -85394,5 +85394,5 @@
       "last_error": "Fetch failed for https://fred.stlouisfed.org/graph/fredgraph.csv?id=DTWEXBGS: The read operation timed out"
     }
   },
-  "updated_at": "2026-12-08T18:29:13Z"
+  "updated_at": "2026-12-09T21:01:17Z"
 }
