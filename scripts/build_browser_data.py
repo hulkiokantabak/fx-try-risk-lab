@@ -1793,6 +1793,11 @@ def read_bounded_response(response, *, maximum_bytes: int, label: str) -> bytes:
     return payload
 
 
+def transport_error(url: str, cause: Exception | None) -> RuntimeError:
+    reason = f"HTTP {cause.code}" if isinstance(cause, HTTPError) else type(getattr(cause, "reason", cause)).__name__
+    return RuntimeError(f"Fetch failed for {urlsplit(url).hostname} ({reason})")
+
+
 def fetch_text(url: str, *, accept: str | None = None) -> str:
     validate_remote_url(url)
     last_error: Exception | None = None
@@ -1827,7 +1832,7 @@ def fetch_text(url: str, *, accept: str | None = None) -> str:
             last_error = exc
             if attempt < 1:
                 sleep(1)
-    raise RuntimeError(f"Fetch failed for {urlsplit(url).hostname} ({type(last_error).__name__})") from last_error
+    raise transport_error(url, last_error) from last_error
 
 
 def fetch_bytes(url: str, *, maximum_bytes: int = MAX_BINARY_RESPONSE_BYTES) -> bytes:
@@ -1862,7 +1867,7 @@ def fetch_bytes(url: str, *, maximum_bytes: int = MAX_BINARY_RESPONSE_BYTES) -> 
             last_error = exc
             if attempt < 1:
                 sleep(1)
-    raise RuntimeError(f"Fetch failed for {urlsplit(url).hostname} ({type(last_error).__name__})") from last_error
+    raise transport_error(url, last_error) from last_error
 
 
 def sanitize_feed_link(value: str) -> str | None:
@@ -1891,7 +1896,7 @@ def extract_cbrt_irfcl_zip_url(html_text: str, base_url: str) -> str:
     anchors.feed(html_text)
     links = set()
     for href, label in anchors.anchors:
-        if ".zip" not in href.casefold() or CBRT_IRFCL_WEEKLY_ZIP_TEXT not in label.casefold():
+        if ".zip" not in href.casefold() or normalize_match_key(label) != CBRT_IRFCL_WEEKLY_ZIP_TEXT:
             continue
         url = urljoin(base_url, href)
         validate_remote_url(url)

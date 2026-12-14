@@ -1,4 +1,4 @@
-name: Inspect CBRT weekly release metadata
+name: Verify repaired macro inputs
 on:
   push:
     branches: ["fix/context-sources-20261215"]
@@ -17,21 +17,26 @@ jobs:
       - uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97
         with:
           python-version: '3.12'
-      - name: Check weekly heading and workbook filename
+      - name: Validate current issuer releases independently
         run: |
           python -u - <<'PY'
           from scripts import build_browser_data as b
-          import re
-          page=b.fetch_text(b.CBRT_RESERVES_URL)
-          p=b.VisibleTextParser()
-          p.feed(page)
-          print("Headings", [v[:100] for v in p.parts if re.search(r'weekly|December|ZIP|2026',v,re.I) and len(v)<130][:16])
-          a=b.AnchorCollector()
-          a.feed(page)
-          for href, title in a.anchors:
-              if any(i in href.lower() for i in ['.zip','urdl','irfcl']):
-                  link=b.urlsplit(href)
-                  print("Candidate",link.hostname, repr(link.path[-64:]), repr(title[:40]))
-          print("Weekly pattern", len(re.findall(r"Data\s*\(Weekly\)\s*[-–]\s*(\d{1,2}\s+\w+\s+\d{4})",p.text(),re.I)))
-          print("Match", b.urlsplit(b.extract_cbrt_irfcl_zip_url(page,b.CBRT_RESERVES_URL)).path[-26:])
+          from datetime import datetime, UTC
+          feeds = b.USMacroFeeds()
+          cache = b.load_source_cache()
+          us = {}
+          for code in b.FRED_SERIES:
+              item = feeds.fetch(code)
+              print(code, item.provider, item.native_id, len(item.value), item.value[-1], item.attempts)
+              us[code] = item.value
+          for code in b.TREASURY_COLUMNS:
+              points = feeds._treasury(code)
+              b.validate_us_series(code, points)
+              b.ensure_fresh(points, maximum_age_days=14)
+              table = {p.observed_at: p.value for p in us[code]}
+              print('Treasury', code, points[-1], 'overlap', sum(p.observed_at in table for p in points), 'differences', sum(table[p.observed_at] != p.value for p in points if p.observed_at in table))
+          result = b.fetch_cbrt_reserves(cache)
+          b.validate_reserves(result.value)
+          b.ensure_fresh(result.value, maximum_age_days=45)
+          print('CBRT',result.native_id, b.build_macro_section(us, [], result.value))
           PY
