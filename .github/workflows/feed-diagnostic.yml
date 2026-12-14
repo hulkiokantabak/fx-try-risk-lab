@@ -1,56 +1,42 @@
-name: Check FX feed downloads
+name: Verify repaired macro inputs
 on:
   push:
-    branches: ['fix/context-sources-20261215']
-    paths: ['.github/workflows/feed-diagnostic.yml']
+    branches: ["fix/context-sources-20261215"]
+    paths: [".github/workflows/feed-diagnostic.yml"]
 permissions:
   contents: read
 jobs:
-  check:
+  verify:
     runs-on: ubuntu-latest
-    timeout-minutes: 6
+    timeout-minutes: 8
     steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
       - uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97
         with:
-          python-version: "3.12"
-      - name: Read public sources without publication
-        shell: python
+          python-version: '3.12'
+      - name: Validate current issuer releases independently
         run: |
-          import csv, io, time, datetime, zipfile
-          from urllib.request import Request, build_opener, HTTPRedirectHandler
-          class DirectOnly(HTTPRedirectHandler):
-              def redirect_request(self, *args):
-                  return None
-          opener = build_opener(DirectOnly())
-          def check(label, url, kind):
-              step = 'open'
-              t = time.monotonic()
-              try:
-                  req = Request(url, headers={'User-Agent':'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/135.0 Safari/537.36', 'Connection':'close','Accept':'text/csv, */*' if kind=='csv' else '*/*'})
-                  with opener.open(req, timeout=15) as r:
-                      a = time.monotonic()-t
-                      step = 'first byte'
-                      first = r.read(1)
-                      b = time.monotonic()-t
-                      step = 'body'
-                      payload = first+r.read(8*1024**2)
-                      if len(payload)>8*1024**2: raise ValueError()
-                      step = 'shape'
-                      if kind=='csv':
-                          rows = list(csv.reader(io.StringIO(payload.decode('utf-8-sig'))))
-                          matches = (label.split()[0] in rows[0] or {'2 Yr','10 Yr'} <= set(rows[0]))
-                          print(label, r.status, round(a,2), round(b,2), len(payload), 'rows', len(rows)-1,'columns match',matches)
-                      else:
-                          print(label, r.status, round(a,2), round(b,2), len(payload), 'zip', zipfile.is_zipfile(io.BytesIO(payload)))
-              except Exception as ex:
-                  print(label,step,type(ex).__name__,getattr(ex,'code',None))
-              print(label, 'seconds', round(time.monotonic()-t,2),flush=True)
-          year = datetime.date.today().year
-          check("Treasury",f"https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv/{year}/all?type=daily_treasury_yield_curve&page=&_format=csv&field_tdr_date_value={year}","csv")
-          for release in ("h10", "h15"):
-              check(release,f"https://www.federalreserve.gov/releases/{release}/data/FRB_{release}_xml.zip","zip")
-          for code in ("FEDFUNDS","DGS2","DGS10","DTWEXBGS"):
-              url = f"https://fred.stlouisfed.org/graph/fredgraph.csv?id={code}"
-              check(code+" full",url,"csv")
-              since=year-(6 if code=="FEDFUNDS" else 2)
-              check(code+" bounded",url+f"&cosd={since}-01-01","csv")
+          python -u - <<'PY'
+          from scripts import build_browser_data as b
+          from datetime import datetime, UTC
+          feeds = b.USMacroFeeds()
+          cache = b.load_source_cache()
+          us = {}
+          for code in b.FRED_SERIES:
+              item = feeds.fetch(code)
+              print(code, item.provider, item.native_id, len(item.value), item.value[-1], item.attempts)
+              us[code] = item.value
+          for code in b.TREASURY_COLUMNS:
+              points = feeds._treasury(code)
+              b.validate_us_series(code, points)
+              b.ensure_fresh(points, maximum_age_days=14)
+              table = {p.observed_at: p.value for p in us[code]}
+              print('Treasury', code, points[-1], 'overlap', sum(p.observed_at in table for p in points), 'differences', sum(table[p.observed_at] != p.value for p in points if p.observed_at in table))
+          result = b.fetch_cbrt_reserves(cache)
+          b.validate_reserves(result.value)
+          b.ensure_fresh(result.value, maximum_age_days=45)
+          print('CBRT',result.native_id, b.build_macro_section(us, [], result.value))
+          PY
