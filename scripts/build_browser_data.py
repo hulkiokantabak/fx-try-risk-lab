@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import csv
 import json
 import re
 import struct
@@ -16,9 +17,10 @@ from pathlib import Path, PurePosixPath
 from statistics import mean
 from time import sleep
 from urllib.error import HTTPError, URLError
-from urllib.parse import quote, urljoin, urlsplit
+from urllib.parse import urljoin, urlsplit
 from urllib.request import HTTPRedirectHandler, Request, build_opener
 from xml.etree import ElementTree
+from xml.parsers import expat
 
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -27,7 +29,13 @@ if str(ROOT) not in sys.path:
 
 from risklab.forecast import MODEL_VERSION, build_empirical_forecast  # noqa: E402
 from risklab.ledger import ledger_summary, update_forecast_ledger  # noqa: E402
+from risklab.macro import (  # noqa: E402
+    BOARD_SERIES, BOARD_URLS, BOARD_XML_LIMITS, TREASURY_COLUMNS,
+    SeriesPoint, SourcedData, UnsafeRemoteDataError, merge_reserves,
+    parse_treasury, read_board_xml, treasury_url, validate_reserves, validate_us_series,
+)
 from risklab.quality import (  # noqa: E402
+    DataQualityError,
     age_days,
     checksum,
     ensure_fresh,
@@ -36,7 +44,6 @@ from risklab.quality import (  # noqa: E402
     latest_observation,
     validate_feed,
     validate_series,
-    validate_series_map,
 )
 
 
@@ -66,7 +73,7 @@ ECB_SERIES = {
 }
 
 FRED_SERIES = {
-    "FEDFUNDS": "Effective Federal Funds Rate",
+    "FEDFUNDS": "Monthly Effective Federal Funds Rate",
     "DGS10": "US 10-Year Treasury Yield",
     "DGS2": "US 2-Year Treasury Yield",
     "DTWEXBGS": "Broad Trade-Weighted US Dollar Index",
@@ -117,7 +124,6 @@ CBRT_IRFCL_ROW_LABELS = {
 ALLOWED_REMOTE_HOSTS = frozenset(
     {
         "data-api.ecb.europa.eu",
-        "fred.stlouisfed.org",
         "news.google.com",
         "tcmb.gov.tr",
         "www.reddit.com",
@@ -150,28 +156,19 @@ SOURCE_RULES = {
     "ecb_eurbrl": (lambda value: validate_series(value, minimum_count=750, positive=True), 10),
     "ecb_eurhuf": (lambda value: validate_series(value, minimum_count=750, positive=True), 10),
     "ecb_eurpln": (lambda value: validate_series(value, minimum_count=750, positive=True), 10),
-    "fred_fedfunds": (
-        lambda value: validate_series(value, minimum_count=50, plausible_range=(-1.0, 30.0)),
-        50,
-    ),
-    "fred_dgs10": (lambda value: validate_series(value, minimum_count=100, plausible_range=(-5.0, 30.0)), 14),
-    "fred_dgs2": (lambda value: validate_series(value, minimum_count=100, plausible_range=(-5.0, 30.0)), 14),
-    "fred_dtwexbgs": (lambda value: validate_series(value, minimum_count=100, positive=True), 14),
     "cbrt_policy_rate": (
         lambda value: validate_series(value, minimum_count=2, plausible_range=(0.0, 100.0)),
         75,
     ),
-    "cbrt_reserves": (
-        lambda value: validate_series_map(
-            value,
-            required_keys=("official_reserve_assets", "fx_reserves"),
-            minimum_count=5,
-        ),
-        45,
-    ),
+    "cbrt_reserves": (validate_reserves, 45),
     "google_news_rss": (lambda value: validate_feed(value, minimum_count=1), 14),
     "reddit_rss": (lambda value: validate_feed(value, minimum_count=1), 14),
 }
+for _code in FRED_SERIES:
+    SOURCE_RULES[f"fred_{_code.casefold()}"] = (
+        lambda value, code=_code: validate_us_series(code, value),
+        50 if _code == "FEDFUNDS" else 14,
+    )
 for _symbol in CBOE_SERIES:
     SOURCE_RULES[f"cboe_{_symbol.casefold()}"] = (
         lambda value: validate_series(value, minimum_count=100, positive=True),
@@ -180,20 +177,10 @@ for _symbol in CBOE_SERIES:
 
 
 @dataclass(frozen=True)
-class SeriesPoint:
-    observed_at: datetime
-    value: float
-
-
-@dataclass(frozen=True)
 class FeedEntry:
     title: str
     link: str | None
     published_at: datetime
-
-
-class UnsafeRemoteDataError(ValueError):
-    """Raised when a remote response violates an explicit trust boundary."""
 
 
 def validate_remote_url(url: str) -> None:
@@ -209,6 +196,13 @@ def validate_remote_url(url: str) -> None:
         host.endswith(suffix) and host != suffix.removeprefix(".")
         for suffix in ALLOWED_REMOTE_HOST_SUFFIXES
     )
+    if host == "www.federalreserve.gov":
+        allowed_host = url in BOARD_URLS.values()
+    if host == "home.treasury.gov":
+        current = datetime.now(UTC).year
+        allowed_host = url in {treasury_url(current), treasury_url(current - 1)}
+    if host == "fred.stlouisfed.org":
+        allowed_host = url in {f"https://fred.stlouisfed.org/graph/fredgraph.csv?id={code}" for code in FRED_SERIES}
     if host == CBOE_HISTORY_HOST:
         # Cboe moved the public history CSVs to this host. Do not admit any
         # other endpoint at the CDN or expand its trust to sibling hosts.
@@ -223,11 +217,21 @@ def validate_remote_url(url: str) -> None:
         raise UnsafeRemoteDataError("remote URL must use the default HTTPS port")
 
 
+def validate_destination(original: str, final: str) -> None:
+    validate_remote_url(final)
+    # Never let a redirect silently change the provider, series or dated archive.
+    if original != final and (
+        urlsplit(original).hostname in {"home.treasury.gov", "www.federalreserve.gov", "fred.stlouisfed.org"}
+        or urlsplit(original).path.casefold().endswith(".zip")
+    ):
+        raise UnsafeRemoteDataError("unexpected macro feed redirect")
+
+
 class SafeRedirectHandler(HTTPRedirectHandler):
     """Validate every redirect before urllib makes the follow-up request."""
 
     def redirect_request(self, req, fp, code, msg, headers, newurl):  # noqa: ANN001, ANN201
-        validate_remote_url(newurl)
+        validate_destination(req.full_url, newurl)
         return super().redirect_request(req, fp, code, msg, headers, newurl)
 
 
@@ -297,6 +301,17 @@ def main() -> None:
     # Commit the append-only live record last, after every published dependency
     # has serialized successfully.
     atomic_write_json(FORECAST_LEDGER_PATH, ledger)
+    health = snapshot["data_health"]
+    print(f"Source health | {health['fresh_count']} fresh | {health['stale_count']} cached | "
+          f"{health['unavailable_count']} unavailable")
+    for row in health["sources"]:
+        if row["key"].startswith("fred_") or row["key"] == "cbrt_reserves":
+            print(row["key"], row["status"], row.get("provider"), row.get("native_id"),
+                  row["latest_observation"], row.get("provider_failures", []))
+    if health["unavailable_or_stale_sources"]:
+        print("::warning::Cached or unavailable feeds - " + ", ".join(health["unavailable_or_stale_sources"]))
+    if all(f"fred_{code.casefold()}" in health["unavailable_sources"] for code in FRED_SERIES):
+        print("::warning::All US macro evidence is unavailable")
     print(f"Wrote {LATEST_PATH}")
     print(f"Wrote {HISTORY_PATH}")
     print(f"Wrote {SOURCE_CACHE_PATH}")
@@ -382,10 +397,11 @@ def build_snapshot(source_cache: dict[str, object]) -> dict:
     }
     usd_try = derive_usd_cross(eur_try, eur_usd)
 
+    us_feeds = USMacroFeeds()
     fred = {
         code: try_fetch(
-            f"FRED {code}",
-            lambda code=code: fetch_fred_series(code),
+            FRED_SERIES[code],
+            lambda code=code: us_feeds.fetch(code),
             [],
             warnings,
             source_cache,
@@ -420,7 +436,7 @@ def build_snapshot(source_cache: dict[str, object]) -> dict:
     )
     reserves = try_fetch(
         "CBRT reserves",
-        fetch_cbrt_reserves,
+        lambda: fetch_cbrt_reserves(source_cache),
         {"official_reserve_assets": [], "fx_reserves": []},
         warnings,
         source_cache,
@@ -657,13 +673,38 @@ def try_fetch(
     validator = rule[0] if rule is not None else (lambda _value: None)
     maximum_age_days = rule[1] if rule is not None else 30
     try:
-        value = fetcher()
+        result = fetcher()
+        metadata = {}
+        if isinstance(result, SourcedData):
+            value = result.value
+            metadata = {"provider": result.provider, "native_id": result.native_id,
+                        "provider_failures": list(result.attempts)}
+        else:
+            value = result
         validator(value)
         ensure_fresh(value, maximum_age_days=maximum_age_days)
         if source_cache is not None and cache_key and serializer is not None:
             payload = serializer(value)
+            old = sources.get(cache_key)
+            if cache_key.startswith("fred_") and isinstance(old, dict) and metadata:
+                old_provider = old.get("provider", "FRED")
+                history = old.get("payload")
+                if (metadata["provider"] != old_provider and isinstance(history, list)
+                        and old.get("checksum_sha256") == checksum(history)):
+                    try:
+                        previous = {p.observed_at: p.value for p in deserialize_series(history)}
+                    except (TypeError, ValueError, OverflowError):
+                        previous = {}
+                    common = [p for p in value if p.observed_at in previous]
+                    revisions = sum(previous[p.observed_at] != p.value for p in common)
+                    metadata["provider_comparison"] = {
+                        "previous": old_provider, "overlap": len(common), "differences": revisions,
+                    }
+                    if revisions:
+                        warnings.append(f"{label} differs from {old_provider} on {revisions} shared dates")
             observed_at = latest_observation(value)
             sources[cache_key] = {
+                **metadata,
                 "label": label,
                 "payload": payload,
                 "fetched_at": attempted_at,
@@ -830,8 +871,8 @@ def build_macro_section(
     policy_latest = latest_value(policy_rate)
     official_reserves_latest = latest_value(reserves["official_reserve_assets"])
     fx_reserves_latest = latest_value(reserves["fx_reserves"])
-    official_reserves_change = percent_change_window(reserves["official_reserve_assets"], 4)
-    fx_reserves_change = percent_change_window(reserves["fx_reserves"], 4)
+    official_reserves_change = percent_change(reserves["official_reserve_assets"], 4)
+    fx_reserves_change = percent_change(reserves["fx_reserves"], 4)
 
     global_pressure = mean_available(
         [
@@ -1314,6 +1355,8 @@ def build_data_health(source_cache: dict[str, object], warnings: list[str]) -> d
                     "key": key,
                     "id": key,
                     "label": value.get("label", key),
+                    **{field: value[field] for field in ("provider", "native_id", "provider_failures", "provider_comparison")
+                       if field in value},
                     "status": value.get("status", "unknown"),
                     "fetched_at": value.get("fetched_at"),
                     "latest_observation": latest_text,
@@ -1557,21 +1600,107 @@ def fetch_ecb_series(series_code: str, *, last_n: int = 5000) -> list[SeriesPoin
     return sorted(points, key=lambda item: item.observed_at)
 
 
+def read_board_archive(payload: bytes, release: str) -> dict[str, list[SeriesPoint]]:
+    options = dict(label=f"Board {release}", maximum_entries=MAX_OUTER_ARCHIVE_ENTRIES)
+    preflight_zip_bytes(payload, maximum_bytes=MAX_TEXT_RESPONSE_BYTES, **options)
+    name = f"{release}_data.xml"
+    with zipfile.ZipFile(BytesIO(payload)) as archive:
+        # Only the streamed H.15 member can exceed the in-memory member cap.
+        validate_zip_archive(archive, maximum_member_bytes=BOARD_XML_LIMITS[release],
+                             maximum_total_bytes=MAX_ARCHIVE_TOTAL_BYTES, **options)
+        if any(i.filename != name and i.file_size > MAX_ARCHIVE_MEMBER_BYTES for i in archive.infolist()):
+            raise UnsafeRemoteDataError("oversized auxiliary Board member")
+        if archive.namelist().count(name) != 1:
+            raise DataQualityError("missing or ambiguous Board data member")
+        with archive.open(name) as stream:
+            return read_board_xml(stream, release)
+
+
+class USMacroFeeds:
+    """Share downloads and timeouts for one build only, never across refreshes."""
+
+    def __init__(self):
+        self.releases = {}
+        self.fred_timed_out = False
+
+    def _once(self, key, fetch):
+        if key not in self.releases:
+            try:
+                self.releases[key] = fetch()
+            except Exception as exc:
+                self.releases[key] = exc
+        result = self.releases[key]
+        if isinstance(result, Exception):
+            raise result
+        return result
+
+    def _board(self, release, code):
+        def download():
+            raw = fetch_bytes(BOARD_URLS[release], maximum_bytes=MAX_TEXT_RESPONSE_BYTES)
+            return read_board_archive(raw, release)
+
+        return self._once(release, download)[code]
+
+    def _treasury(self, code):
+        def annual(year):
+            return self._once(year, lambda: parse_treasury(
+                fetch_text(treasury_url(year), accept="text/csv, */*"), year
+            ))[code]
+
+        year = datetime.now(UTC).year
+        points = annual(year)
+        if len(points) < 100:
+            points = annual(year - 1) + points
+        return points
+
+    def fetch(self, code: str) -> SourcedData:
+        release, native, _ = BOARD_SERIES[code]
+        feeds = [(f"Federal Reserve H.{release[1:]}", native, lambda: self._board(release, code))]
+        if code in TREASURY_COLUMNS:
+            feeds.append(("US Treasury", TREASURY_COLUMNS[code], lambda: self._treasury(code)))
+        feeds.append(("FRED", code, lambda: fetch_fred_series(code)))
+        attempts = []
+        validate, days = SOURCE_RULES[f"fred_{code.casefold()}"]
+        for provider, native_id, load in feeds:
+            if provider == "FRED" and self.fred_timed_out:
+                attempts.append("FRED skipped after timeout")
+                continue
+            try:
+                points = load()
+                validate(points)
+                ensure_fresh(points, maximum_age_days=days)
+                return SourcedData(points, provider, native_id, tuple(attempts))
+            except UnsafeRemoteDataError:
+                raise
+            except (OSError, ValueError, RuntimeError, KeyError, TypeError, csv.Error,
+                    expat.ExpatError, zipfile.BadZipFile, EOFError) as exc:
+                # Never copy response text or transport URLs into the public bundle.
+                cause = exc.__cause__ or exc
+                if provider == "FRED" and isinstance(getattr(cause, "reason", cause), TimeoutError):
+                    self.fred_timed_out = True
+                reason = str(cause) if isinstance(cause, DataQualityError) else type(cause).__name__
+                attempts.append(f"{provider} {reason}")
+        raise DataQualityError(", ".join(attempts))
+
+
 def fetch_fred_series(series_code: str) -> list[SeriesPoint]:
-    url = f"https://fred.stlouisfed.org/graph/fredgraph.csv?id={quote(series_code)}"
+    if series_code not in FRED_SERIES:
+        raise UnsafeRemoteDataError("unknown FRED series")
+    url = f"https://fred.stlouisfed.org/graph/fredgraph.csv?id={series_code}"
     csv_text = fetch_text(url, accept="text/csv, */*")
-    points: list[SeriesPoint] = []
-    for row_index, row in enumerate(DictReader(StringIO(csv_text))):
+    reader = DictReader(StringIO(csv_text.lstrip("\ufeff")), strict=True)
+    if reader.fieldnames not in (["DATE", series_code], ["observation_date", series_code]):
+        raise DataQualityError("unexpected FRED columns")
+    points = []
+    for row_index, row in enumerate(reader):
         if row_index >= MAX_TABULAR_ROWS:
             raise UnsafeRemoteDataError("FRED response contains too many rows")
-        # FRED changed this export header from DATE to observation_date. Accept
-        # both so an upstream naming change cannot silently erase the lens.
-        date_value = parse_date(row.get("observation_date") or row.get("DATE"))
-        close_value = parse_float(row.get(series_code))
-        if date_value is None or close_value is None:
-            continue
-        points.append(SeriesPoint(date_value, close_value))
-    return sorted(points, key=lambda item: item.observed_at)
+        if None in row or row[series_code] is None:
+            raise DataQualityError("invalid FRED record")
+        if row[series_code] not in ("", "."):
+            when = datetime.strptime(row[reader.fieldnames[0]], "%Y-%m-%d")
+            points.append(SeriesPoint(when, float(row[series_code])))
+    return points
 
 
 def fetch_cboe_series(symbol: str) -> list[SeriesPoint]:
@@ -1615,14 +1744,19 @@ def fetch_cbrt_policy_rate() -> list[SeriesPoint]:
     return sorted(points.values(), key=lambda item: item.observed_at)
 
 
-def fetch_cbrt_reserves() -> dict[str, list[SeriesPoint]]:
-    html_text = fetch_text(CBRT_RESERVES_URL)
-    zip_url = extract_cbrt_irfcl_zip_url(html_text, CBRT_RESERVES_URL)
-    zip_bytes = fetch_bytes(zip_url)
-    return {
-        series_name: parse_cbrt_irfcl_points(zip_bytes, row_label)
-        for series_name, row_label in CBRT_IRFCL_ROW_LABELS.items()
-    }
+def fetch_cbrt_reserves(cache: dict) -> SourcedData:
+    page = fetch_text(CBRT_RESERVES_URL)
+    url = extract_cbrt_irfcl_zip_url(page, CBRT_RESERVES_URL)
+    filename = PurePosixPath(urlsplit(url).path).stem
+    release = datetime.strptime(filename.split("_")[1], "%Y%m%d")
+    fragment = parse_cbrt_weekly(fetch_bytes(url), release)
+    if "cbrt_weekly" not in cache:
+        # Initial observations from dated CBRT releases. They can never stand in
+        # for a current download or replace a damaged staging file.
+        seed = Path(__file__).with_name("cbrt_weekly_seed.json")
+        cache["cbrt_weekly"] = json.loads(seed.read_text(encoding="utf-8"))
+    series = merge_reserves(cache, fragment, release, url.split("?")[0])
+    return SourcedData(series, "CBRT", filename)
 
 
 def fetch_rss_entries(url: str) -> list[FeedEntry]:
@@ -1676,6 +1810,11 @@ def read_bounded_response(response, *, maximum_bytes: int, label: str) -> bytes:
     return payload
 
 
+def transport_error(url: str, cause: Exception | None) -> RuntimeError:
+    reason = f"HTTP {cause.code}" if isinstance(cause, HTTPError) else type(getattr(cause, "reason", cause)).__name__
+    return RuntimeError(f"Fetch failed for {urlsplit(url).hostname} ({reason})")
+
+
 def fetch_text(url: str, *, accept: str | None = None) -> str:
     validate_remote_url(url)
     last_error: Exception | None = None
@@ -1697,7 +1836,7 @@ def fetch_text(url: str, *, accept: str | None = None) -> str:
         )
         try:
             with REMOTE_OPENER.open(request, timeout=15) as response:
-                validate_remote_url(response.geturl())
+                validate_destination(url, response.geturl())
                 payload = read_bounded_response(
                     response,
                     maximum_bytes=MAX_TEXT_RESPONSE_BYTES,
@@ -1710,10 +1849,10 @@ def fetch_text(url: str, *, accept: str | None = None) -> str:
             last_error = exc
             if attempt < 1:
                 sleep(1)
-    raise RuntimeError(f"Fetch failed for {url}: {last_error}") from last_error
+    raise transport_error(url, last_error) from last_error
 
 
-def fetch_bytes(url: str) -> bytes:
+def fetch_bytes(url: str, *, maximum_bytes: int = MAX_BINARY_RESPONSE_BYTES) -> bytes:
     validate_remote_url(url)
     last_error: Exception | None = None
     user_agents = [
@@ -1733,10 +1872,10 @@ def fetch_bytes(url: str) -> bytes:
         )
         try:
             with REMOTE_OPENER.open(request, timeout=15) as response:
-                validate_remote_url(response.geturl())
+                validate_destination(url, response.geturl())
                 return read_bounded_response(
                     response,
-                    maximum_bytes=MAX_BINARY_RESPONSE_BYTES,
+                    maximum_bytes=maximum_bytes,
                     label="binary response",
                 )
         except UnsafeRemoteDataError:
@@ -1745,7 +1884,7 @@ def fetch_bytes(url: str) -> bytes:
             last_error = exc
             if attempt < 1:
                 sleep(1)
-    raise RuntimeError(f"Fetch failed for {url}: {last_error}") from last_error
+    raise transport_error(url, last_error) from last_error
 
 
 def sanitize_feed_link(value: str) -> str | None:
@@ -1770,21 +1909,29 @@ def sanitize_feed_link(value: str) -> str | None:
 
 
 def extract_cbrt_irfcl_zip_url(html_text: str, base_url: str) -> str:
-    parser = AnchorCollector()
-    parser.feed(html_text)
-    for href, anchor_text in parser.anchors:
-        if ".zip" not in href.casefold():
+    anchors = AnchorCollector()
+    anchors.feed(html_text)
+    links = set()
+    for href, label in anchors.anchors:
+        if ".zip" not in href.casefold() or normalize_match_key(label) != CBRT_IRFCL_WEEKLY_ZIP_TEXT:
             continue
-        if CBRT_IRFCL_WEEKLY_ZIP_TEXT in anchor_text.casefold():
-            zip_url = urljoin(base_url, href)
-            validate_remote_url(zip_url)
-            return zip_url
-    for href, _anchor_text in parser.anchors:
-        if ".zip" in href.casefold():
-            zip_url = urljoin(base_url, href)
-            validate_remote_url(zip_url)
-            return zip_url
-    raise RuntimeError("Could not find the CBRT reserve ZIP link.")
+        url = urljoin(base_url, href)
+        validate_remote_url(url)
+        parsed = urlsplit(url)
+        if parsed.hostname not in {"www.tcmb.gov.tr", "tcmb.gov.tr"}:
+            raise UnsafeRemoteDataError("unexpected CBRT archive origin")
+        if re.search(r"/URDL_\d{8}_ING\.zip$", parsed.path, re.I):
+            links.add(url)
+    visible = VisibleTextParser()
+    visible.feed(html_text)
+    headings = re.findall(r"Data\s*\(Weekly\)\s*[-–]\s*(\d{1,2}\s+\w+\s+\d{4})", visible.text(), re.I)
+    if len(links) != 1 or len(headings) != 1:
+        raise DataQualityError("expected a single dated weekly CBRT release")
+    release = datetime.strptime(headings[0], "%d %B %Y")
+    url = links.pop()
+    if not urlsplit(url).path.casefold().endswith(f"/urdl_{release:%Y%m%d}_ing.zip"):
+        raise DataQualityError("CBRT weekly heading and ZIP dates disagree")
+    return url
 
 
 def preflight_zip_bytes(
@@ -1897,7 +2044,7 @@ def parse_xml_document(payload: str | bytes, *, label: str) -> ElementTree.Eleme
         raise UnsafeRemoteDataError(f"{label} is not well-formed XML") from exc
 
 
-def parse_cbrt_irfcl_points(zip_bytes: bytes, target_label: str) -> list[SeriesPoint]:
+def parse_cbrt_weekly(zip_bytes: bytes, release: datetime) -> dict[datetime, tuple[float, float]]:
     preflight_zip_bytes(
         zip_bytes,
         label="CBRT reserve archive",
@@ -1912,17 +2059,10 @@ def parse_cbrt_irfcl_points(zip_bytes: bytes, target_label: str) -> list[SeriesP
             maximum_member_bytes=MAX_WORKBOOK_BYTES,
             maximum_total_bytes=MAX_WORKBOOK_BYTES,
         )
-        workbook_info = next(
-            (
-                info
-                for info in outer_zip.infolist()
-                if info.filename.casefold().endswith(".xlsx")
-            ),
-            None,
-        )
-        if workbook_info is None:
-            raise RuntimeError("CBRT reserve ZIP did not contain an XLSX workbook.")
-        workbook_bytes = outer_zip.read(workbook_info)
+        books = [i for i in outer_zip.infolist() if i.filename.casefold().endswith(".xlsx")]
+        if len(books) != 1 or books[0].filename.casefold() != f"urdl_{release:%Y%m%d}_ing.xlsx":
+            raise DataQualityError("expected one CBRT workbook matching the weekly release")
+        workbook_bytes = outer_zip.read(books[0])
 
     preflight_zip_bytes(
         workbook_bytes,
@@ -1938,40 +2078,53 @@ def parse_cbrt_irfcl_points(zip_bytes: bytes, target_label: str) -> list[SeriesP
             maximum_member_bytes=MAX_ARCHIVE_MEMBER_BYTES,
             maximum_total_bytes=MAX_ARCHIVE_TOTAL_BYTES,
         )
+        if len(set(workbook_zip.namelist())) != len(workbook_zip.namelist()):
+            raise UnsafeRemoteDataError("ambiguous CBRT workbook members")
         shared_strings = read_shared_strings(workbook_zip)
-        sheet_rows = read_sheet_rows(workbook_zip, shared_strings)
+        rows, date_cells = read_sheet_rows(workbook_zip, shared_strings)
+    return reserve_fragment(rows, date_cells, release)
 
-    # The public workbook has moved its weekly header between releases. Detect
-    # the row with the largest set of date-like cells instead of depending on a
-    # fixed Excel row number.
-    header_row = max(
-        sheet_rows.values(),
-        key=lambda row: len(weekly_columns(row)),
-        default={},
-    )
-    target_row = next(
-        (
-            row_number
-            for row_number, row_values in sheet_rows.items()
-            if any(
-                normalize_match_key(value) == normalize_match_key(target_label)
-                for value in row_values.values()
-            )
-        ),
-        None,
-    )
-    if target_row is None:
-        return []
 
-    dated_columns = weekly_columns(header_row)
-    values = sheet_rows[target_row]
-    points: list[SeriesPoint] = []
-    for column, observed_at in dated_columns:
-        value = parse_float(values.get(column))
-        if value is None:
-            continue
-        points.append(SeriesPoint(observed_at, value))
-    return sorted(points, key=lambda item: item.observed_at)
+def date_styles(archive: zipfile.ZipFile) -> set[int]:
+    styles = parse_xml_document(read_zip_member(archive, "xl/styles.xml"), label="workbook styles")
+    formats = {"14", "15"}  # Built-in dates with day, month and year.
+    for fmt in styles.findall("{*}numFmts/{*}numFmt"):
+        code = fmt.get("formatCode", "").casefold().split(";")[0]
+        if all(token in code for token in ("d", "m", "y")):
+            formats.add(fmt.get("numFmtId"))
+    return {i for i, xf in enumerate(styles.findall("{*}cellXfs/{*}xf")) if xf.get("numFmtId") in formats}
+
+
+def reserve_fragment(rows, date_cells, release):
+    def locate(label):
+        matches = [number for number, row in rows.items()
+                   if any(normalize_match_key(value) == normalize_match_key(label) for value in row.values())]
+        if len(matches) != 1:
+            raise DataQualityError("missing or ambiguous CBRT row")
+        return matches[0]
+
+    header = locate("(Million US Dollars)")
+    assets, fx = [locate(label) for label in CBRT_IRFCL_ROW_LABELS.values()]
+    if not header < assets < fx:
+        raise DataQualityError("unexpected CBRT reserve layout")
+    # A balance can be a perfectly plausible Excel serial. Only the units row
+    # may carry dates. Ignore month-only comparators interleaved with weeks.
+    eligible = {
+        column: value for column, value in rows[header].items()
+        if (header, column) in date_cells or re.fullmatch(r"\d{1,4}[-./]\d{1,2}[-./]\d{1,4}", value)
+    }
+    fragment = {}
+    for col, when in weekly_columns(eligible):
+        if when in fragment or when > release or (release - when) % timedelta(weeks=1):
+            raise DataQualityError("ambiguous or off-week CBRT observation")
+        try:
+            values = (float(rows[assets][col]), float(rows[fx][col]))
+        except (KeyError, ValueError) as exc:
+            raise DataQualityError("missing or non-numeric CBRT reserve pair") from exc
+        fragment[when] = values
+    if not fragment or max(fragment) != release:
+        raise DataQualityError("CBRT sheet disagrees with release date")
+    return fragment
 
 
 def read_shared_strings(workbook_zip: zipfile.ZipFile) -> list[str]:
@@ -1986,7 +2139,9 @@ def read_shared_strings(workbook_zip: zipfile.ZipFile) -> list[str]:
     return values
 
 
-def read_sheet_rows(workbook_zip: zipfile.ZipFile, shared_strings: list[str]) -> dict[int, dict[str, str]]:
+def read_sheet_rows(workbook_zip: zipfile.ZipFile, shared_strings: list[str]) -> tuple[dict, set]:
+    formats = date_styles(workbook_zip)
+    date_cells = set()
     sheet_xml = read_zip_member(workbook_zip, "xl/worksheets/sheet1.xml")
     root = parse_xml_document(sheet_xml, label="workbook worksheet")
     namespace = {"a": "http://schemas.openxmlformats.org/spreadsheetml/2006/main"}
@@ -1996,6 +2151,8 @@ def read_sheet_rows(workbook_zip: zipfile.ZipFile, shared_strings: list[str]) ->
         if len(rows) >= MAX_SHEET_ROWS:
             raise UnsafeRemoteDataError("workbook contains too many worksheet rows")
         row_number = int(row.attrib["r"])
+        if row_number in rows:
+            raise DataQualityError("duplicate spreadsheet row")
         values: dict[str, str] = {}
         for cell in row.findall("a:c", namespace):
             cell_count += 1
@@ -2013,9 +2170,13 @@ def read_sheet_rows(workbook_zip: zipfile.ZipFile, shared_strings: list[str]) ->
                 value = shared_strings[shared_index]
             else:
                 value = raw_value
+            if column in values:
+                raise DataQualityError("duplicate spreadsheet cell")
+            if cell.get("t", "n") == "n" and int(cell.get("s", "0")) in formats:
+                date_cells.add((row_number, column))
             values[column] = value
         rows[row_number] = values
-    return rows
+    return rows, date_cells
 
 
 def weekly_columns(header_row: dict[str, str]) -> list[tuple[str, datetime]]:
@@ -2029,11 +2190,10 @@ def weekly_columns(header_row: dict[str, str]) -> list[tuple[str, datetime]]:
 
 
 def parse_irfcl_header_date(value: str | None) -> datetime | None:
-    direct = parse_date(value)
-    candidate = direct
+    candidate = parse_date(value) if value and not value.isdigit() else None
     if candidate is None:
         numeric = parse_float(value)
-        if numeric is None:
+        if numeric is None or not numeric.is_integer() or not 1 <= numeric < 100_000:
             return None
         candidate = datetime(1899, 12, 30) + timedelta(days=numeric)
     earliest = datetime(1990, 1, 1)
@@ -2058,13 +2218,6 @@ def percent_change(points: list[SeriesPoint], steps_back: int) -> float | None:
     if previous == 0:
         return None
     return ((current - previous) / previous) * 100.0
-
-
-def percent_change_window(points: list[SeriesPoint], preferred_steps: int) -> float | None:
-    if len(points) < 2:
-        return None
-    steps_back = min(preferred_steps, len(points) - 1)
-    return percent_change(points, steps_back)
 
 
 def score_scale(value: float | None, low: float, high: float) -> float | None:

@@ -1,0 +1,37 @@
+{
+  "units": "USD millions",
+  "fields": [
+    "official_reserve_assets",
+    "fx_reserves"
+  ],
+  "weeks": {
+    "2026-11-06": {
+      "values": [
+        161063,
+        49349
+      ],
+      "release": "2026-11-20",
+      "source": "https://tcmb.gov.tr/wps/wcm/connect/bf6edde1-ccf9-42ef-a587-5142d9321dfa/IRFCL_Developments.pdf?CACHEID=ROOTWORKSPACE-bf6edde1-ccf9-42ef-a587-5142d9321dfa-q8nDGJr&MOD=AJPERES#page=2",
+      "first_seen": "2026-12-14"
+    },
+    "2026-11-13": {
+      "values": [
+        158950,
+        51623
+      ],
+      "release": "2026-11-20",
+      "source": "https://tcmb.gov.tr/wps/wcm/connect/bf6edde1-ccf9-42ef-a587-5142d9321dfa/IRFCL_Developments.pdf?CACHEID=ROOTWORKSPACE-bf6edde1-ccf9-42ef-a587-5142d9321dfa-q8nDGJr&MOD=AJPERES#page=2",
+      "first_seen": "2026-12-14"
+    },
+    "2026-11-20": {
+      "values": [
+        141972,
+        42775
+      ],
+      "release": "2026-11-20",
+      "source": "https://tcmb.gov.tr/wps/wcm/connect/bf6edde1-ccf9-42ef-a587-5142d9321dfa/IRFCL_Developments.pdf?CACHEID=ROOTWORKSPACE-bf6edde1-ccf9-42ef-a587-5142d9321dfa-q8nDGJr&MOD=AJPERES#page=2",
+      "first_seen": "2026-12-14"
+    }
+  },
+  "checksum_sha256": "cac06d75570911a4b541a50e6f778e774f5a507d681825d88db850b1a4d8c5b4"
+}
