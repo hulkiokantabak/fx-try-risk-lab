@@ -1,4 +1,4 @@
-name: Verify repaired macro inputs
+name: Build validated FX feed repair
 on:
   push:
     branches: ["fix/context-sources-20261215"]
@@ -7,36 +7,61 @@ permissions:
   contents: read
 jobs:
   verify:
+    if: github.ref == 'refs/heads/fix/context-sources-20261215'
     runs-on: ubuntu-latest
-    timeout-minutes: 8
+    timeout-minutes: 12
+    permissions:
+      contents: write
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           ref: ${{ github.sha }}
-          persist-credentials: false
+          fetch-depth: 1
       - uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97
         with:
           python-version: '3.12'
-      - name: Validate current issuer releases independently
+      - name: Test repair
         run: |
-          python -u - <<'PY'
-          from scripts import build_browser_data as b
-          from datetime import datetime, UTC
-          feeds = b.USMacroFeeds()
-          cache = b.load_source_cache()
-          us = {}
-          for code in b.FRED_SERIES:
-              item = feeds.fetch(code)
-              print(code, item.provider, item.native_id, len(item.value), item.value[-1], item.attempts)
-              us[code] = item.value
-          for code in b.TREASURY_COLUMNS:
-              points = feeds._treasury(code)
-              b.validate_us_series(code, points)
-              b.ensure_fresh(points, maximum_age_days=14)
-              table = {p.observed_at: p.value for p in us[code]}
-              print('Treasury', code, points[-1], 'overlap', sum(p.observed_at in table for p in points), 'differences', sum(table[p.observed_at] != p.value for p in points if p.observed_at in table))
-          result = b.fetch_cbrt_reserves(cache)
-          b.validate_reserves(result.value)
-          b.ensure_fresh(result.value, maximum_age_days=45)
-          print('CBRT',result.native_id, b.build_macro_section(us, [], result.value))
+          python -m compileall -q risklab scripts tests
+          python -m unittest discover -s tests
+          node --check docs/app.js
+          node --check docs/analytics.js
+          node --test tests/analytics.test.mjs
+      - name: Refresh and validate on the repair branch
+        run: |
+          python scripts/build_browser_data.py
+          python scripts/validate_browser_bundle.py
+      - name: Verify provenance and immutable history
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          import json, subprocess
+          root = Path('docs/data')
+          latest = json.loads((root/'latest.json').read_text())
+          cache = json.loads((root/'source_cache.json').read_text())
+          health = latest['data_health']
+          print('Coverage',health['fresh_count'],health['stale_count'],health['unavailable_sources'])
+          print('Context', latest['macro'])
+          print('Cutoff', latest['data_cutoff'],latest['forecast_id'])
+          for key in ['fred_fedfunds','fred_dgs2','fred_dgs10','fred_dtwexbgs','cbrt_reserves']:
+              src = cache['sources'][key]
+              print('Source',key,src['status'],src.get('provider_comparison'))
+              assert src['status'] == 'fresh' and src['provider'] and not src['used_cache'], key
+          assert health['forecast_ready']
+          assert health['available_source_count'] >= 19
+          for key in ['ecb_eurtry','ecb_eurusd']:
+              assert cache['sources'][key]['status']=='fresh', key
+          path = root/'forecast_ledger.json'
+          before = json.loads(subprocess.check_output(['git','show','HEAD:'+str(path)]))['events']
+          after = json.loads(path.read_text())['events']
+          assert before == after[:len(before)]
+          print('Ledger events unchanged', len(before), 'appended',len(after)-len(before))
           PY
+      - name: Save only validated generated files on the repair branch
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs/data/latest.json docs/data/forecast_ledger.json docs/data/history.json docs/data/source_cache.json
+          git diff --cached --stat
+          git commit -m "Refresh evidence from the verified issuer releases"
+          git push origin HEAD:refs/heads/fix/context-sources-20261215

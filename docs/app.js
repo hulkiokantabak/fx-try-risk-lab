@@ -688,6 +688,7 @@ function sourceObservationText(snapshot, labelledKeys) {
     const source = dataHealthSource(snapshot, key);
     if (!source) return `${label}: UNKNOWN; source record not published`;
     const status = sourceStatus(source);
+    if (source.provider && key.startsWith("fred_")) label = label + " (" + source.provider + ")";
     const observed = source.latest_observation ?? source.observed_at ?? source.source_date ?? source.as_of;
     if (!observed) return `${label}: ${capitalize(status)}; observation date not published`;
     return status === "fresh"
@@ -894,11 +895,11 @@ function inferHealth(snapshot) {
   const global = snapshot.macro?.global ?? {};
   const marketDate = snapshot.market?.usd_try?.date ?? snapshot.generated_at;
   const warnings = normalizeArray(snapshot.warnings);
-  const fredMissing = [global.fed_funds, global.us_2y, global.us_10y, global.broad_dollar_change_20d].some((value) => finite(value) === null);
+  const usMacroMissing = [global.fed_funds, global.us_2y, global.us_10y, global.broad_dollar_change_20d].some((value) => finite(value) === null);
   const sources = [
     { name: "ECB FX reference rates", status: snapshot.market?.usd_try?.latest ? "fresh" : "unavailable", observed_at: marketDate, detail: "USD/TRY and peer FX series" },
     { name: "Cboe volatility indices", status: snapshot.market?.volatility?.VIX ? "fresh" : "unavailable", observed_at: snapshot.data_cutoff ?? snapshot.generated_at, detail: "VIX, VXEEM and related risk gauges" },
-    { name: "FRED global macro", status: fredMissing ? "unavailable" : "fresh", observed_at: snapshot.data_cutoff ?? snapshot.generated_at, detail: "US rates and broad dollar series" },
+    { name: "US rates and dollar", status: usMacroMissing ? "unavailable" : "fresh", observed_at: snapshot.data_cutoff ?? snapshot.generated_at, detail: "US rates and broad dollar series" },
     { name: "CBRT policy and reserves", status: snapshot.macro?.turkey?.policy_rate ? "fresh" : "unavailable", observed_at: snapshot.data_cutoff ?? snapshot.generated_at, detail: "Policy rate and official reserve assets" },
     { name: "Public news feeds", status: "fresh", observed_at: snapshot.generated_at, detail: "Contextual headline flow" },
   ];
@@ -951,6 +952,11 @@ function renderHealth(snapshot) {
     appendText(header, "h3", source.name ?? source.label ?? "Unnamed source");
     appendText(header, "span", capitalize(statusValue), `source-status ${statusValue}`);
     article.appendChild(header);
+    if (source.provider) {
+      appendText(article, "p", [source.provider, source.native_id].filter(Boolean).join(" · "));
+      const failures = normalizeArray(source.provider_failures);
+      if (failures.length) appendText(article, "small", "Earlier attempts · " + failures.join(" · "));
+    }
     appendText(
       article,
       "p",
@@ -1161,7 +1167,7 @@ function renderSnapshot(snapshot) {
     { label: "Market / vol pressure", value: `${formatNumber(snapshot.market?.scores?.market_pressure, 1)} / ${formatNumber(snapshot.market?.scores?.volatility_pressure, 1)}`, detail: "0–100 contextual lens scores; higher means more depreciation pressure", observationText: sourceObservationText(snapshot, [["ECB FX", "ecb_eurtry"], ["Cboe VIX", "cboe_vix"]]) },
   ]);
   renderMetricGrid("macro-metrics", [
-    { label: "Fed funds / US 2Y", value: `${formatNumber(snapshot.macro?.global?.fed_funds, 2)}% / ${formatNumber(snapshot.macro?.global?.us_2y, 2)}%`, detail: `Percent p.a. · broad dollar 20-session ${formatChange(snapshot.macro?.global?.broad_dollar_change_20d)}`, observationText: sourceObservationText(snapshot, [["Fed funds", "fred_fedfunds"], ["US 2Y", "fred_dgs2"], ["Broad dollar", "fred_dtwexbgs"]]) },
+    { label: "Fed funds / US 2Y", value: `${formatNumber(snapshot.macro?.global?.fed_funds, 2)}% / ${formatNumber(snapshot.macro?.global?.us_2y, 2)}%`, detail: `Annual rates · US 10Y ${formatNumber(snapshot.macro?.global?.us_10y, 2)}% · broad dollar 20-session ${formatChange(snapshot.macro?.global?.broad_dollar_change_20d)}`, observationText: sourceObservationText(snapshot, [["Fed funds", "fred_fedfunds"], ["US 2Y", "fred_dgs2"], ["US 10Y", "fred_dgs10"], ["Broad dollar", "fred_dtwexbgs"]]) },
     { label: "CBRT policy rate", value: `${formatNumber(snapshot.macro?.turkey?.policy_rate, 2)}%`, detail: "One-week repo rate, percent p.a.", observationText: sourceObservationText(snapshot, [["CBRT policy rate", "cbrt_policy_rate"]]) },
     { label: "Official reserve assets", value: finite(snapshot.macro?.turkey?.official_reserve_assets) === null ? "n/a" : `$${formatNumber(snapshot.macro.turkey.official_reserve_assets / 1000, 1)}bn`, detail: `USD billions · latest four-week change ${formatChange(snapshot.macro?.turkey?.official_reserve_assets_change_4w)}`, observationText: sourceObservationText(snapshot, [["CBRT reserves", "cbrt_reserves"]]) },
     { label: "Headline / chatter load", value: `${formatNumber(snapshot.news?.headline_count_14d, 0)} / ${formatNumber(snapshot.news?.chatter_count_14d, 0)}`, detail: "Items captured over the latest 14 days", observationText: sourceObservationText(snapshot, [["Google News", "google_news_rss"], ["Reddit", "reddit_rss"]]) },

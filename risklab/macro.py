@@ -140,15 +140,19 @@ def parse_treasury(text: str, year: int) -> dict[str, list[SeriesPoint]]:
     if any(fields.count(field) != 1 for field in ("Date", *TREASURY_COLUMNS.values())):
         raise DataQualityError("missing or ambiguous Treasury columns")
     result = {code: [] for code in TREASURY_COLUMNS}
+    dates = []
     for i, row in enumerate(reader):
         if i >= 366:
             raise UnsafeRemoteDataError("too many annual Treasury rows")
         when = datetime.strptime(row["Date"], "%m/%d/%Y")
         if when.year != year or None in row:
             raise DataQualityError("unexpected Treasury year or row shape")
+        dates.append(when)
         for code, column in TREASURY_COLUMNS.items():
-            if row[column] not in ("", "N/A", "NA"):
+            if row[column] not in ("", "N/A", "NA", "ND", "."):
                 result[code].append(SeriesPoint(when, float(row[column])))
+    if len(set(dates)) != len(dates) or dates not in (sorted(dates), sorted(dates, reverse=True)):
+        raise DataQualityError("unexpected Treasury chronology")
     for series in result.values():
         series.sort(key=lambda p: p.observed_at)
     return result
@@ -169,8 +173,9 @@ def merge_reserves(cache: dict, fragment: dict, release: datetime, source: str) 
     """Stage validated weekly pairs even if we cannot publish a full window yet."""
     stage = cache["cbrt_weekly"]
     rows = stage["weeks"]
-    if stage["checksum_sha256"] != checksum(rows) or stage["units"] != "USD millions":
-        raise UnsafeRemoteDataError("invalid CBRT weekly history checksum or units")
+    if (stage["checksum_sha256"] != checksum(rows) or stage["units"] != "USD millions"
+            or stage["fields"] != list(RESERVE_FIELDS)):
+        raise UnsafeRemoteDataError("invalid CBRT weekly history checksum, units or field order")
     if not fragment or max(fragment) != release or release.date() > datetime.now(UTC).date():
         raise DataQualityError("CBRT date disagrees with weekly release")
     if rows and max(rows) > release.date().isoformat():

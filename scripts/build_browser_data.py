@@ -73,7 +73,7 @@ ECB_SERIES = {
 }
 
 FRED_SERIES = {
-    "FEDFUNDS": "Effective Federal Funds Rate",
+    "FEDFUNDS": "Monthly Effective Federal Funds Rate",
     "DGS10": "US 10-Year Treasury Yield",
     "DGS2": "US 2-Year Treasury Yield",
     "DTWEXBGS": "Broad Trade-Weighted US Dollar Index",
@@ -124,7 +124,6 @@ CBRT_IRFCL_ROW_LABELS = {
 ALLOWED_REMOTE_HOSTS = frozenset(
     {
         "data-api.ecb.europa.eu",
-        "fred.stlouisfed.org",
         "news.google.com",
         "tcmb.gov.tr",
         "www.reddit.com",
@@ -686,6 +685,23 @@ def try_fetch(
         ensure_fresh(value, maximum_age_days=maximum_age_days)
         if source_cache is not None and cache_key and serializer is not None:
             payload = serializer(value)
+            old = sources.get(cache_key)
+            if cache_key.startswith("fred_") and isinstance(old, dict) and metadata:
+                old_provider = old.get("provider", "FRED")
+                history = old.get("payload")
+                if (metadata["provider"] != old_provider and isinstance(history, list)
+                        and old.get("checksum_sha256") == checksum(history)):
+                    try:
+                        previous = {p.observed_at: p.value for p in deserialize_series(history)}
+                    except (TypeError, ValueError, OverflowError):
+                        previous = {}
+                    common = [p for p in value if p.observed_at in previous]
+                    revisions = sum(previous[p.observed_at] != p.value for p in common)
+                    metadata["provider_comparison"] = {
+                        "previous": old_provider, "overlap": len(common), "differences": revisions,
+                    }
+                    if revisions:
+                        warnings.append(f"{label} differs from {old_provider} on {revisions} shared dates")
             observed_at = latest_observation(value)
             sources[cache_key] = {
                 **metadata,
@@ -1339,7 +1355,7 @@ def build_data_health(source_cache: dict[str, object], warnings: list[str]) -> d
                     "key": key,
                     "id": key,
                     "label": value.get("label", key),
-                    **{field: value[field] for field in ("provider", "native_id", "provider_failures")
+                    **{field: value[field] for field in ("provider", "native_id", "provider_failures", "provider_comparison")
                        if field in value},
                     "status": value.get("status", "unknown"),
                     "fetched_at": value.get("fetched_at"),
@@ -1662,7 +1678,8 @@ class USMacroFeeds:
                 cause = exc.__cause__ or exc
                 if provider == "FRED" and isinstance(getattr(cause, "reason", cause), TimeoutError):
                     self.fred_timed_out = True
-                attempts.append(f"{provider} {type(cause).__name__}")
+                reason = str(cause) if isinstance(cause, DataQualityError) else type(cause).__name__
+                attempts.append(f"{provider} {reason}")
         raise DataQualityError(", ".join(attempts))
 
 
@@ -2100,7 +2117,10 @@ def reserve_fragment(rows, date_cells, release):
     for col, when in weekly_columns(eligible):
         if when in fragment or when > release or (release - when) % timedelta(weeks=1):
             raise DataQualityError("ambiguous or off-week CBRT observation")
-        values = (float(rows[assets][col]), float(rows[fx][col]))
+        try:
+            values = (float(rows[assets][col]), float(rows[fx][col]))
+        except (KeyError, ValueError) as exc:
+            raise DataQualityError("missing or non-numeric CBRT reserve pair") from exc
         fragment[when] = values
     if not fragment or max(fragment) != release:
         raise DataQualityError("CBRT sheet disagrees with release date")

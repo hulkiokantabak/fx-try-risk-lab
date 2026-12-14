@@ -131,10 +131,38 @@ of manufacturing a precise-looking estimate.
 “Evidence coverage” describes how many contextual feeds are usable. It is not
 forecast confidence, calibration, model authority, or expert confidence.
 
-Source families include ECB exchange-rate reference data, FRED global rates and
+Source families include ECB exchange-rate reference data, Federal Reserve rates and
 dollar measures, Cboe volatility indices, CBRT policy and reserve publications,
 and public headline feeds. Only the ECB-derived USD/TRY history drives the
 current statistical model.
+
+### Macro source continuity
+
+The four existing `fred_*` keys identify economic series. Data health reports
+which provider supplied each observation. We check dates, units, counts and
+freshness before accepting each source or its checksummed last-good cache.
+
+| Series | Primary release | Backup | Minimum observations | Maximum age |
+|---|---|---|---:|---:|
+| FEDFUNDS | H.15 RIFSPFF_N.M | FRED | 50 | 50 days |
+| DGS2 / DGS10 | H.15 RIFLGFCY02_N.B / RIFLGFCY10_N.B | US Treasury nominal par curve, then FRED | 100 | 14 days |
+| DTWEXBGS | H.10 JRXWTFB_N.B | FRED | 100 | 14 days |
+
+Rates are annual percentages. Completed monthly averages keep the FRED
+month-start label and UTC age, even when that means a temporary gap before
+the next release. The nominal broad dollar index uses 20 observation intervals.
+Treasury can publish a newer daily observation. Each card shows its own date.
+The Board downloads are parsed to EOF in bounded chunks. Only the streamed
+H.15 XML member has an 80 MiB limit. In-memory archive limits are unchanged.
+
+CBRT weekly workbooks can carry just two weeks plus a monthly comparator.
+The first refresh uses three prior weekly pairs from CBRT Table 1, with the
+dated source in `scripts/cbrt_weekly_seed.json`. A separate checksummed
+`cbrt_weekly` section in the source cache holds up to 12 weeks in USD millions.
+Only a matching live release with five paired observations exactly seven days
+apart can update the published reserve series. Gaps stay pending. A conflicting
+revision requires checking the dated source before correcting the staged row.
+No historical forecast uses the staged data.
 
 ## Expert layer
 
