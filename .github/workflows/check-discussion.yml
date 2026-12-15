@@ -1,0 +1,54 @@
+name: Check public discussion sources
+on:
+  push:
+    branches: ["fix/retire-reddit-20261215"]
+    paths: [".github/workflows/check-discussion.yml"]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97
+        with:
+          python-version: '3.12'
+      - name: Check Mastodon public tag feeds without retaining content
+        run: |
+          python - <<'PY'
+          from datetime import datetime, UTC, timedelta
+          from email.utils import parsedate_to_datetime
+          from urllib.request import urlopen, Request
+          import time, re
+          from xml.etree import ElementTree as E
+          recent = datetime.now(UTC)-timedelta(days=14)
+          union=set()
+          for tag in ["tcmb","usdtry","turkishlira","cbrt","t%C3%BCrkliras%C4%B1","dolar"]:
+              time.sleep(1)
+              try:
+                  u='https://mastodon.social/tags/'+tag+'.rss'
+                  with urlopen(Request(u,headers={'User-Agent':'FX-TRY-Risk-Lab/1.0 (+https://github.com/hulkiokantabak/fx-try-risk-lab)', 'Accept':'application/rss+xml'}),timeout=12) as r:
+                      data=r.read(1024**2)
+                      print("Tag",tag, r.status,len(data),r.geturl()==u,r.headers.get('Content-Type'))
+                  assert b'<!DOCTYPE' not in data and b'<!ENTITY' not in data
+                  root=E.fromstring(data)
+                  rows=root.findall('channel/item')
+                  dates=[]; ids=set(); match=0; local=0; links=0; cats=0; textOnly=0
+                  for row in rows:
+                      when=parsedate_to_datetime(row.findtext("pubDate"))
+                      dates.append(when)
+                      if when < recent:continue
+                      guid=row.findtext('guid') or row.findtext('link')
+                      ids.add(guid)
+                      vals=(row.findtext('description') or '') + ' '+ (row.findtext('title') or '')
+                      if re.search(r"Türk|turkey|central bank|lira|döviz|usdtry|dolar.{0,10}(tl|try)|enflasyon|faiz|merkez bank|TCMB|TL\b",vals,re.I):match+=1
+                      if re.search(r'[\u0130ıŞşĞğ]',vals):local+=1
+                      if row.findtext('link'):links+=1
+                      if row.findall('category'):cats+=1
+                      if not re.search(r'href="https?://[^"]+"[^>]*>(?:<span[^>]*>)?https?',vals):textOnly+=1
+                  print(tag,"rows",len(rows),"recent dates",len(ids),"relevance",match,"TR characters",local,"link",links,"categories",cats,"noURL",textOnly,"latest",max(dates).date() if dates else None,"oldest",min(dates).date() if dates else None,"fields",sorted(set(k.tag for k in rows[0])) if rows else [])
+                  if tag!="dolar":union.update(ids)
+              except Exception as exc:
+                  print(tag,type(exc).__name__,getattr(exc,"code",None))
+          print("unique recent",len(union))
+          PY
