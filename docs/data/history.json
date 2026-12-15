@@ -3325,7 +3325,7 @@
     "data_cutoff": "2026-12-14T00:00:00Z"
   },
   {
-    "as_of": "2026-12-15T01:47:03Z",
+    "as_of": "2026-12-15T10:12:24Z",
     "primary_horizon": "1m",
     "primary_score": 8.8,
     "curve": {

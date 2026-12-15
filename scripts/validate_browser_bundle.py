@@ -13,12 +13,19 @@ import hashlib
 import json
 import math
 import re
-from datetime import UTC, datetime
+import sys
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from typing import Any, Iterable, Mapping
 
 
 ROOT = Path(__file__).resolve().parent.parent
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+
+from risklab.attention import attention_summary, deserialize_views, validate_attention  # noqa: E402
+from risklab.quality import checksum, iso_utc  # noqa: E402
+
 HORIZONS = ("1w", "1m", "3m", "6m", "1y")
 HORIZON_SET = set(HORIZONS)
 LEDGER_IDENTITY_VERSION_V2 = "sha256-canonical-json-v2"
@@ -1129,6 +1136,37 @@ def validate_ledger(value: Any, latest: Mapping[str, Any]) -> None:
             )
 
 
+def validate_readership(cache_sources: Mapping, latest: Mapping, sources: Mapping) -> None:
+    key = "wikimedia_lira"
+    if "lira_attention" not in latest and key not in cache_sources and key not in sources:
+        return  # Older published bundles predate this source.
+    require(key in sources and key in cache_sources and "lira_attention" in latest,
+            "incomplete lira readership publication")
+    require("reddit_rss" not in sources and "reddit_rss" not in cache_sources,
+            "retired Reddit feed still counts toward coverage")
+    record = sources[key]
+    entry = require_object(cache_sources[key], key)
+    require(record.get("status") == entry.get("status"), "pageview status differs from cache")
+    if record.get("status") == "unavailable":
+        require(latest["lira_attention"] is None, "missing pageviews must have no summary")
+        return
+    require(record.get("status") in {"fresh", "cached_fallback"}, "invalid pageview status")
+    payload = require_list(entry.get("payload"), "pageview payload", nonempty=True)
+    require(checksum(payload) == entry.get("checksum_sha256") == record.get("checksum_sha256"),
+            "pageview checksum mismatch")
+    generated = parse_timestamp(latest["generated_at"], "latest.generated_at")
+    try:
+        days = deserialize_views(payload)
+        validate_attention(days, as_of=generated.date())
+    except (TypeError, KeyError, ValueError, OverflowError) as exc:
+        raise ValidationError("invalid daily pageview history") from exc
+    end = days[-1].observed_at.replace(tzinfo=UTC)
+    require(generated - end <= timedelta(days=3), "published pageviews are stale")
+    require(iso_utc(end) == record.get("latest_observation") == entry.get("latest_observation"),
+            "pageview reporting date mismatch")
+    require(latest["lira_attention"] == attention_summary(days), "pageview summary differs from daily history")
+
+
 def validate_cache_coherence(
     source_cache: Any,
     latest: Mapping[str, Any],
@@ -1141,6 +1179,7 @@ def validate_cache_coherence(
     cache_sources_raw = cache.get("sources", cache)
     cache_sources = require_object(cache_sources_raw, "source_cache.json.sources")
     health = require_object(latest["data_health"], "latest.data_health")
+    validate_readership(cache_sources, latest, dict(iter_health_sources(health)))
     for source_id, source in iter_health_sources(health):
         cache_key = source.get("cache_key")
         uses_cache = (

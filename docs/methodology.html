@@ -265,10 +265,27 @@
               <tr><th scope="row"><a href="https://www.cboe.com/tradable-products/vix/vix-historical-data">Cboe</a></th><td>VIX and other volatility indices</td><td>Contextual volatility lens</td></tr>
               <tr><th scope="row">Federal Reserve <a href="https://www.federalreserve.gov/releases/h15/">H.15</a> and <a href="https://www.federalreserve.gov/releases/h10/">H.10</a></th><td>Monthly effective federal funds rate, daily 2- and 10-year Treasury yields and nominal broad dollar index. Backup sources include <a href="https://home.treasury.gov/resource-center/data-chart-center/interest-rates">US Treasury</a> for yields and <a href="https://fred.stlouisfed.org/">FRED</a> for all four series.</td><td>Contextual global-macro lens</td></tr>
               <tr><th scope="row">CBRT</th><td>Policy rate and international reserves. Four-week changes require five consecutive weekly readings for both official and foreign currency reserves.</td><td>Contextual domestic lens</td></tr>
-              <tr><th scope="row">Public feeds</th><td>Recent TRY, CBRT and inflation headlines</td><td>Context only</td></tr>
+              <tr><th scope="row">Google News</th><td>Recent TRY, CBRT and inflation headlines</td><td>Context only</td></tr>
+              <tr><th scope="row">Wikimedia Analytics</th><td>Turkish and English Wikipedia views of the lira</td><td>Attention only</td></tr>
             </tbody>
           </table>
         </div>
+        <h3>How to read public attention</h3>
+        <p>
+          We count <a href="https://doc.wikimedia.org/generated-data-platform/aqs/analytics-api/reference/page-views.html">Wikimedia user page views</a>
+          of <a href="https://tr.wikipedia.org/wiki/T%C3%BCrk_liras%C4%B1" lang="tr">Türk lirası</a> and
+          <a href="https://en.wikipedia.org/wiki/Turkish_lira">Turkish lira</a> across all devices.
+          Each edition compares its latest 14 complete UTC days with the preceding 14, ending on the
+          same day. Both histories must be complete to count as one usable source.
+          A zero baseline leaves percentage change undefined.
+        </p>
+        <p>
+          Views can include repeat visits. Language does not identify a reader’s location.
+          More views tell us nothing about bullish or bearish sentiment. The former Reddit post count
+          has been retired. Google News alone supplies the headline count. The optional Myfxbook link
+          shows positioning among participating accounts. It is outside source coverage.
+          None of these measures enters the forecast.
+        </p>
       </section>
 
       <section class="panel prose-card" id="publication">

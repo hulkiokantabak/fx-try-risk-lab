@@ -37,7 +37,7 @@ def minimal_context() -> tuple[dict, dict, dict]:
             "official_reserve_assets_change_4w": None,
         },
     }
-    news = {"headline_count_14d": 0, "chatter_count_14d": 0}
+    news = {"headline_count_14d": 0}
     return market, macro, news
 
 

@@ -133,8 +133,25 @@ forecast confidence, calibration, model authority, or expert confidence.
 
 Source families include ECB exchange-rate reference data, Federal Reserve rates and
 dollar measures, Cboe volatility indices, CBRT policy and reserve publications,
-and public headline feeds. Only the ECB-derived USD/TRY history drives the
+Google News and Wikimedia Analytics. Only the ECB-derived USD/TRY history drives the
 current statistical model.
+
+### Lira readership and headlines
+
+The retired Reddit RSS search no longer runs or counts toward coverage.
+Google News supplies the 14-day headline count and its contextual score.
+The independent `lira_attention` field compares user page views of the Turkish
+and English Wikipedia lira articles over two adjacent 14-day UTC windows.
+The builder requests 45 days from Wikimedia Analytics and keeps the latest
+28 complete, aligned days as one checksummed source (`wikimedia_lira`).
+A missing day invalidates the pair. A valid cache can be used for up to
+three days from the last observation. Missing coverage yields null, as does
+percentage change from a zero baseline.
+
+Page views measure attention. They cannot establish market direction,
+unique readership or reader location. Myfxbook’s USD/TRY positioning page
+is an optional outbound link. Neither readership nor positioning enters any
+score or forecast.
 
 ### Macro source continuity
 
