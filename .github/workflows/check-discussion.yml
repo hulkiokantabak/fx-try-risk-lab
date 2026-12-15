@@ -30,25 +30,23 @@ jobs:
           def show(key,rows):
               hits=[(t,d,a,bot) for t,d,a,bot in rows.values() if tr.search(t) and start<=d<=now]
               print("RESULT",key,"sample",len(rows),"oldest",min([d for t,d,a,b in rows.values()]).date() if rows else None,"matches",len(hits),"unique texts",len({t for t,d,a,b in hits}),"accounts",len({a for t,d,a,b in hits}),"self-marked bot",sum(b for t,d,a,b in hits),"nonbot authors",len({a for t,d,a,b in hits if not b}),"recent",max([d for t,d,a,b in hits]).date() if hits else None,"terms",dict(collections.Counter(tr.search(t)[0].lower()[:12] for t,d,a,b in hits)))
-          for group in [['ekonomi','tcmb','usdtry','faiz'],['döviz','enflasyon','türklirası','cbrt'],['turkishlira','dolartl','merkezbankası','türklirasi']]:
-              try:
-                  q={'limit':40,'any[]':group[1:]};rows={}
-                  for i in range(16):
-                      data=get('https://mastodon.social/api/v1/timelines/tag/'+quote(group[0])+'?'+urlencode(q,doseq=True))
-                      if not data:break
-                      for p in data:
-                          msg=html.unescape(re.sub('<[^>]*>','',p["content"]))
-                          rows[p['uri']]=(msg,datetime.fromisoformat(p["created_at"]),p["account"]["id"],p["account"]["bot"])
-                      print('PAGE',group[0],i,len(data),len(rows),data[-1]['created_at'][:10])
-                      if datetime.fromisoformat(data[-1]["created_at"])<start:break
-                      q["max_id"]=data[-1]['id']
-                  show('Mastodon '+group[0],rows)
-              except Exception as ex:print("FAIL",group[0],type(ex).__name__,getattr(ex,'code',None))
           bs='https://public.api.bsky.app/xrpc/app.bsky.feed.'
-          for uri in ["at://did:plc:ykzmsemoxmlzmrci2p77eqkm/app.bsky.feed.generator/aaabai5w2gm66","at://did:plc:tstxrz6gs6nz3sihnke37p44/app.bsky.feed.generator/aaalh2ptunwgq","at://did:plc:ykzmsemoxmlzmrci2p77eqkm/app.bsky.feed.generator/turkce","at://did:plc:pzxvo6f6clysxyqicm3y3bfa/app.bsky.feed.generator/ekonomsky","at://did:plc:xw42xtdh32cmhaxlezkeiovk/app.bsky.feed.generator/reed-ekonomi","at://did:plc:j75k35kcntigdfk72svvuyw3/app.bsky.feed.generator/TurkHaber","at://did:plc:ckihwr7sttgvyb2fnypjg4or/app.bsky.feed.generator/aaajmubgjo24i","at://did:plc:tstxrz6gs6nz3sihnke37p44/app.bsky.feed.generator/aaalh7hhv7u7o"]:
+          for uri in ["at://did:plc:tstxrz6gs6nz3sihnke37p44/app.bsky.feed.generator/aaalh2ptunwgq","at://did:plc:ckihwr7sttgvyb2fnypjg4or/app.bsky.feed.generator/aaajmubgjo24i","at://did:plc:4acfam7ybm4rtqrjpuss5hyb/app.bsky.feed.generator/Turkce","at://did:plc:zehdmdx4xrfdlprkvgd5jxh2/app.bsky.feed.generator/aaacvqhw3aq5a","at://did:plc:ykzmsemoxmlzmrci2p77eqkm/app.bsky.feed.generator/aaaliqhsubrji","at://did:plc:trq5vdmq7yzv6ikew66lzgg3/app.bsky.feed.generator/aaagyv5ee7l2e","at://did:plc:zehdmdx4xrfdlprkvgd5jxh2/app.bsky.feed.generator/aaacwwixad6di"]:
               try:
-                  data=get(bs+'getFeed?'+urlencode(dict(feed=uri,limit=100)))
-                  posts=[x['post'] for x in data['feed'] if 'reason' not in x]
-                  show(uri.split('/')[-1],{r['uri']:(r['record'].get('text',''),datetime.fromisoformat(r['record']['createdAt']),r['author']['did'],False) for r in posts})
+                  q=dict(feed=uri,limit=100);rows={}
+                  for n in range(6):
+                      data=get(bs+'getFeed?'+urlencode(q))
+                      posts=[x['post'] for x in data['feed'] if 'reason' not in x]
+                      rows.update({r['uri']:(r['record'].get('text',''),datetime.fromisoformat(r['record']['createdAt']),r['author']['did'],False) for r in posts})
+                      print('PAGE',uri.split('/')[-1],n,len(posts),len(rows),str(min([d for t,d,a,b in rows.values()]))[:16] if rows else None, bool(data.get('cursor')))
+                      if not data.get('cursor') or not data['feed'] or not posts or max(datetime.fromisoformat(r['record']['createdAt']) for r in posts)<start:break
+                      q['cursor']=data['cursor']
+                  show(uri.split('/')[-1],rows)
               except Exception as ex:print("FAIL",uri.split('/')[-1],type(ex).__name__,getattr(ex,'code',None))
+          for author in ['ugurses.net','iriscibre.bsky.social','kerimrota.bsky.social','profdemirtas.bsky.social','senolbabuscu.bsky.social','ekonomimcom.bsky.social','hukukveekonomi.bsky.social','ekonomidehaber.bsky.social']:
+              try:
+                  data=get(bs+'getAuthorFeed?'+urlencode(dict(actor=author,filter='posts_no_replies',limit=100)))
+                  posts=[x['post'] for x in data['feed'] if 'reason' not in x]
+                  show('panel '+author,{r['uri']:(r['record'].get('text',''),datetime.fromisoformat(r['record']['createdAt']),r['author']['did'],False) for r in posts})
+              except Exception as ex:print("FAIL",author,type(ex).__name__,getattr(ex,'code',None))
           PY
