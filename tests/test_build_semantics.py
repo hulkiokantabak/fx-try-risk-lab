@@ -17,13 +17,10 @@ class ContextAvailabilityTests(unittest.TestCase):
     def test_unavailable_news_feed_is_not_converted_to_zero_evidence(self) -> None:
         news = build_news_section(
             [],
-            [],
             headline_available=False,
-            chatter_available=False,
         )
 
         self.assertIsNone(news["headline_count_14d"])
-        self.assertIsNone(news["chatter_count_14d"])
         self.assertIsNone(news["score"])
 
     def test_invalid_cache_emits_one_warning_and_is_unavailable(self) -> None:

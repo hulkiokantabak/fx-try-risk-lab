@@ -1,52 +1,70 @@
-name: Check public discussion sources
+name: Verify lira readership
 on:
   push:
     branches: ["fix/retire-reddit-20261215"]
     paths: [".github/workflows/check-discussion.yml"]
+
 permissions:
   contents: read
+
 jobs:
   verify:
+    if: github.ref == 'refs/heads/fix/retire-reddit-20261215'
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 15
+    permissions:
+      contents: write
     steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 1
       - uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97
         with:
           python-version: '3.12'
-      - name: Verify public discussion relevance, duplication and coverage
+      - name: Run offline checks
+        run: |
+          python -m compileall -q risklab scripts tests
+          python -m unittest discover -s tests
+          node --check docs/app.js
+          node --check docs/analytics.js
+          node --test tests/analytics.test.mjs
+      - name: Build and validate the live snapshot
+        run: |
+          python scripts/build_browser_data.py
+          python scripts/validate_browser_bundle.py
+      - name: Verify health, forecast and append-only history
         run: |
           python - <<'PY'
-          import re, json, time, html, collections
-          from datetime import datetime, UTC, timedelta
-          from urllib.parse import quote, urlencode
-          from urllib.request import urlopen, Request
-          now=datetime.now(UTC)
-          start=now-timedelta(days=14)
-          def get(url):
-              time.sleep(.45)
-              with urlopen(Request(url,headers={'User-Agent':'FX-TRY-Risk-Lab/1.0 (+https://github.com/hulkiokantabak/fx-try-risk-lab)','Accept':'application/json'}),timeout=10) as f:
-                  return json.loads(f.read(3200000))
-          tr=re.compile(r'\b(?:tcmb|usd[ /-]?try|dolar[ /-]?tl|Türk ?lirası\w*|CBRT|Turkish ?lira|Turkish central bank|Türkiye Cumhuriyet Merkez Bankası|merkez bankası\w*|döviz kuru\w*|dolar kuru\w*|dolartl|usd[ /-]?tl)\b',re.I)
-          def show(key,rows):
-              hits=[(t,d,a,bot) for t,d,a,bot in rows.values() if tr.search(t) and start<=d<=now]
-              print("RESULT",key,"sample",len(rows),"oldest",min([d for t,d,a,b in rows.values()]).date() if rows else None,"matches",len(hits),"unique texts",len({t for t,d,a,b in hits}),"accounts",len({a for t,d,a,b in hits}),"self-marked bot",sum(b for t,d,a,b in hits),"nonbot authors",len({a for t,d,a,b in hits if not b}),"recent",max([d for t,d,a,b in hits]).date() if hits else None,"terms",dict(collections.Counter(tr.search(t)[0].lower()[:12] for t,d,a,b in hits)))
-          bs='https://public.api.bsky.app/xrpc/app.bsky.feed.'
-          for uri in ["at://did:plc:tstxrz6gs6nz3sihnke37p44/app.bsky.feed.generator/aaalh2ptunwgq","at://did:plc:ckihwr7sttgvyb2fnypjg4or/app.bsky.feed.generator/aaajmubgjo24i","at://did:plc:4acfam7ybm4rtqrjpuss5hyb/app.bsky.feed.generator/Turkce","at://did:plc:zehdmdx4xrfdlprkvgd5jxh2/app.bsky.feed.generator/aaacvqhw3aq5a","at://did:plc:ykzmsemoxmlzmrci2p77eqkm/app.bsky.feed.generator/aaaliqhsubrji","at://did:plc:trq5vdmq7yzv6ikew66lzgg3/app.bsky.feed.generator/aaagyv5ee7l2e","at://did:plc:zehdmdx4xrfdlprkvgd5jxh2/app.bsky.feed.generator/aaacwwixad6di"]:
-              try:
-                  q=dict(feed=uri,limit=100);rows={}
-                  for n in range(6):
-                      data=get(bs+'getFeed?'+urlencode(q))
-                      posts=[x['post'] for x in data['feed'] if 'reason' not in x]
-                      rows.update({r['uri']:(r['record'].get('text',''),datetime.fromisoformat(r['record']['createdAt']),r['author']['did'],False) for r in posts})
-                      print('PAGE',uri.split('/')[-1],n,len(posts),len(rows),str(min([d for t,d,a,b in rows.values()]))[:16] if rows else None, bool(data.get('cursor')))
-                      if not data.get('cursor') or not data['feed'] or not posts or max(datetime.fromisoformat(r['record']['createdAt']) for r in posts)<start:break
-                      q['cursor']=data['cursor']
-                  show(uri.split('/')[-1],rows)
-              except Exception as ex:print("FAIL",uri.split('/')[-1],type(ex).__name__,getattr(ex,'code',None))
-          for author in ['ugurses.net','iriscibre.bsky.social','kerimrota.bsky.social','profdemirtas.bsky.social','senolbabuscu.bsky.social','ekonomimcom.bsky.social','hukukveekonomi.bsky.social','ekonomidehaber.bsky.social']:
-              try:
-                  data=get(bs+'getAuthorFeed?'+urlencode(dict(actor=author,filter='posts_no_replies',limit=100)))
-                  posts=[x['post'] for x in data['feed'] if 'reason' not in x]
-                  show('panel '+author,{r['uri']:(r['record'].get('text',''),datetime.fromisoformat(r['record']['createdAt']),r['author']['did'],False) for r in posts})
-              except Exception as ex:print("FAIL",author,type(ex).__name__,getattr(ex,'code',None))
+          from pathlib import Path
+          import json, subprocess
+          def old(name):
+              return json.loads(subprocess.check_output(['git','show','HEAD:docs/data/'+name+'.json']))
+          def new(name):
+              return json.loads(Path('docs/data/'+name+'.json').read_text())
+          prev = old('latest')
+          latest = new('latest')
+          cache = new('source_cache')['sources']
+          health = latest['data_health']
+          print('Coverage', health['fresh_count'], health['stale_count'], health['unavailable_sources'])
+          print('Attention', latest['lira_attention'])
+          print('Cutoff', latest['data_cutoff'], latest['forecast_id'])
+          print('Warnings', latest['warnings'])
+          assert 'reddit_rss' not in cache and cache['wikimedia_lira']['status']=='fresh'
+          assert health['forecast_ready'] and health['fresh_count']==20 and health['total_source_count']==20
+          if prev['data_cutoff']==latest['data_cutoff']:
+              assert latest['forecast']==prev['forecast'] and latest['forecast_id']==prev['forecast_id']
+              print('Forecast unchanged at the same cutoff')
+          before = old('forecast_ledger')['events']
+          after = new('forecast_ledger')['events']
+          assert before==after[:len(before)]
+          print('Ledger events unchanged',len(before),'appended',len(after)-len(before))
           PY
+      - name: Save verified refresh to the repair branch
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs/data/latest.json docs/data/history.json docs/data/source_cache.json docs/data/forecast_ledger.json
+          git diff --cached --stat
+          git commit -m "Refresh the verified lira readership and evidence snapshot"
+          git push origin HEAD:refs/heads/fix/retire-reddit-20261215

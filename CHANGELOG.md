@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-15
+
+- Retired Reddit RSS and removed its entry from active coverage. Google News now supplies the headline count alone.
+- Added 14-day Turkish and English lira article views as context, with a separate link to USD/TRY trader positioning. The forecast model is unchanged.
+
 ## 2026-07-13
 
 ### Auditable probability-model rebuild

@@ -8,7 +8,7 @@ import sys
 import zipfile
 from csv import DictReader
 from dataclasses import dataclass
-from datetime import UTC, datetime, timedelta
+from datetime import UTC, date, datetime, timedelta
 from email.utils import parsedate_to_datetime
 from html import unescape
 from html.parser import HTMLParser
@@ -27,6 +27,10 @@ ROOT = Path(__file__).resolve().parent.parent
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
+from risklab.attention import (  # noqa: E402
+    ARTICLES, USER_AGENT as WIKIMEDIA_USER_AGENT, attention_summary, deserialize_views,
+    fetch_views, pageviews_url, serialize_views, validate_attention,
+)
 from risklab.forecast import MODEL_VERSION, build_empirical_forecast  # noqa: E402
 from risklab.ledger import ledger_summary, update_forecast_ledger  # noqa: E402
 from risklab.macro import (  # noqa: E402
@@ -98,10 +102,6 @@ GOOGLE_RSS_URL = (
     "https://news.google.com/rss/search?"
     "q=(Turkish+lira+OR+CBRT+OR+Turkey+inflation)&hl=en-US&gl=US&ceid=US:en"
 )
-REDDIT_RSS_URL = (
-    "https://www.reddit.com/search.rss?"
-    "q=(Turkish%20lira%20OR%20USDTRY%20OR%20CBRT)&sort=new"
-)
 CBRT_POLICY_RATE_URL = (
     "https://www.tcmb.gov.tr/wps/wcm/connect/EN/TCMB%2BEN/Main%2BMenu/"
     "Core%2BFunctions/Monetary%2BPolicy/Central%2BBank%2BInterest%2BRates/1%2BWeek%2BRepo"
@@ -126,7 +126,6 @@ ALLOWED_REMOTE_HOSTS = frozenset(
         "data-api.ecb.europa.eu",
         "news.google.com",
         "tcmb.gov.tr",
-        "www.reddit.com",
         "www.tcmb.gov.tr",
     }
 )
@@ -162,7 +161,7 @@ SOURCE_RULES = {
     ),
     "cbrt_reserves": (validate_reserves, 45),
     "google_news_rss": (lambda value: validate_feed(value, minimum_count=1), 14),
-    "reddit_rss": (lambda value: validate_feed(value, minimum_count=1), 14),
+    "wikimedia_lira": (validate_attention, 3),
 }
 for _code in FRED_SERIES:
     SOURCE_RULES[f"fred_{_code.casefold()}"] = (
@@ -196,6 +195,12 @@ def validate_remote_url(url: str) -> None:
         host.endswith(suffix) and host != suffix.removeprefix(".")
         for suffix in ALLOWED_REMOTE_HOST_SUFFIXES
     )
+    if host == "wikimedia.org":
+        # A refresh begun just before UTC midnight can finish the following day.
+        today = datetime.now(UTC).date()
+        allowed_host = url in {
+            pageviews_url(lang, today - timedelta(days=lag)) for lang in ARTICLES for lag in (1, 2)
+        }
     if host == "www.federalreserve.gov":
         allowed_host = url in BOARD_URLS.values()
     if host == "home.treasury.gov":
@@ -221,10 +226,10 @@ def validate_destination(original: str, final: str) -> None:
     validate_remote_url(final)
     # Never let a redirect silently change the provider, series or dated archive.
     if original != final and (
-        urlsplit(original).hostname in {"home.treasury.gov", "www.federalreserve.gov", "fred.stlouisfed.org"}
+        urlsplit(original).hostname in {"home.treasury.gov", "www.federalreserve.gov", "fred.stlouisfed.org", "wikimedia.org"}
         or urlsplit(original).path.casefold().endswith(".zip")
     ):
-        raise UnsafeRemoteDataError("unexpected macro feed redirect")
+        raise UnsafeRemoteDataError("unexpected feed redirect")
 
 
 class SafeRedirectHandler(HTTPRedirectHandler):
@@ -305,7 +310,7 @@ def main() -> None:
     print(f"Source health | {health['fresh_count']} fresh | {health['stale_count']} cached | "
           f"{health['unavailable_count']} unavailable")
     for row in health["sources"]:
-        if row["key"].startswith("fred_") or row["key"] == "cbrt_reserves":
+        if row["key"].startswith("fred_") or row["key"] in {"cbrt_reserves", "wikimedia_lira"}:
             print(row["key"], row["status"], row.get("provider"), row.get("native_id"),
                   row["latest_observation"], row.get("provider_failures", []))
     if health["unavailable_or_stale_sources"]:
@@ -454,24 +459,13 @@ def build_snapshot(source_cache: dict[str, object]) -> dict:
         serialize_feed,
         deserialize_feed,
     )
-    chatter = try_fetch(
-        "Reddit RSS",
-        lambda: fetch_rss_entries(REDDIT_RSS_URL),
-        [],
-        warnings,
-        source_cache,
-        "reddit_rss",
-        serialize_feed,
-        deserialize_feed,
-    )
+    attention = build_attention_section(source_cache, warnings, datetime.fromisoformat(generated_at).date())
 
     market = build_market_section(usd_try, peer_pairs, cboe)
     macro = build_macro_section(fred, policy_rate, reserves)
     news = build_news_section(
         headlines,
-        chatter,
         headline_available=source_is_usable(source_cache, "google_news_rss"),
-        chatter_available=source_is_usable(source_cache, "reddit_rss"),
     )
     forecast = build_empirical_forecast(usd_try, THRESHOLDS)
     curve = {
@@ -545,6 +539,7 @@ def build_snapshot(source_cache: dict[str, object]) -> dict:
         "market": market,
         "macro": macro,
         "news": news,
+        "lira_attention": attention,
         "reasons": build_reasons(market, macro, news),
         "watchlist": build_watchlist(market, macro, news),
         "warnings": warnings,
@@ -927,30 +922,33 @@ def build_macro_section(
     }
 
 
+def build_attention_section(source_cache: dict, warnings: list[str], as_of: date) -> dict | None:
+    # Never carry the retired search feed into current coverage or use it as a fallback.
+    source_cache.setdefault("sources", {}).pop("reddit_rss", None)
+    days = try_fetch(
+        "Wikipedia lira views (TR and EN)",
+        lambda: SourcedData(
+            fetch_views(fetch_text, as_of - timedelta(days=1)),
+            "Wikimedia Analytics", "Türk lirası (TR) · Turkish lira (EN)",
+        ),
+        [], warnings, source_cache, "wikimedia_lira", serialize_views, deserialize_views,
+    )
+    return attention_summary(days)
+
+
 def build_news_section(
     headlines: list[FeedEntry],
-    chatter: list[FeedEntry],
     *,
     headline_available: bool = True,
-    chatter_available: bool = True,
 ) -> dict:
     now = datetime.now(UTC).replace(tzinfo=None)
     lookback = now - timedelta(days=14)
     headline_recent = [entry for entry in headlines if entry.published_at >= lookback]
-    chatter_recent = [entry for entry in chatter if entry.published_at >= lookback]
     headline_count = len(headline_recent) if headline_available else None
-    chatter_count = len(chatter_recent) if chatter_available else None
-    news_pressure = mean_available(
-        [
-            score_scale(headline_count, 5, 40),
-            score_scale(chatter_count, 3, 25),
-        ]
-    )
+    news_pressure = score_scale(headline_count, 5, 40)
     return {
         "headline_count_14d": headline_count,
-        "chatter_count_14d": chatter_count,
         "headline_feed_available": headline_available,
-        "chatter_feed_available": chatter_available,
         "score": round(news_pressure, 1) if news_pressure is not None else None,
         "recent_headlines": [
             {
@@ -1203,7 +1201,7 @@ def build_reasons(market: dict, macro: dict, news: dict) -> list[dict]:
         (
             news["score"],
             "Headline flow",
-            f"{format_count(news['headline_count_14d'])} news items and {format_count(news['chatter_count_14d'])} chatter items in 14 days.",
+            build_news_message(news),
         ),
     ]
     candidates = [item for item in candidates if isinstance(item[0], (int, float))]
@@ -1413,9 +1411,9 @@ def build_data_health(source_cache: dict[str, object], warnings: list[str]) -> d
 def build_unclear_message(macro: dict, news: dict, briefing: dict) -> str:
     if briefing["caveat_severity"] == "high":
         return briefing["caveat_message"]
-    if news["headline_count_14d"] == 0 and news["chatter_count_14d"] == 0:
+    if news["headline_count_14d"] == 0:
         return (
-            "Available public feeds captured no recent items. This is descriptive context and does not change "
+            "Google News captured no recent headlines. This is descriptive context and does not change "
             "the price-history model."
         )
     if macro["global"]["broad_dollar_change_20d"] is None:
@@ -1825,6 +1823,9 @@ def fetch_text(url: str, *, accept: str | None = None) -> str:
         ),
         "Mozilla/5.0",
     ]
+    wikimedia = urlsplit(url).hostname == "wikimedia.org"
+    if wikimedia:
+        user_agents = [WIKIMEDIA_USER_AGENT]
     for attempt in range(2):
         request = Request(
             url,
@@ -1839,7 +1840,7 @@ def fetch_text(url: str, *, accept: str | None = None) -> str:
                 validate_destination(url, response.geturl())
                 payload = read_bounded_response(
                     response,
-                    maximum_bytes=MAX_TEXT_RESPONSE_BYTES,
+                    maximum_bytes=64 * 1024 if wikimedia else MAX_TEXT_RESPONSE_BYTES,
                     label="text response",
                 )
                 return payload.decode("utf-8", errors="replace")
@@ -1847,6 +1848,8 @@ def fetch_text(url: str, *, accept: str | None = None) -> str:
             raise
         except (HTTPError, URLError, TimeoutError) as exc:
             last_error = exc
+            if wikimedia and isinstance(exc, HTTPError) and exc.code in (403, 429):
+                break
             if attempt < 1:
                 sleep(1)
     raise transport_error(url, last_error) from last_error
@@ -2338,21 +2341,10 @@ def count_at_least(value: int | None, threshold: int) -> bool:
 
 def build_news_message(news: dict) -> str:
     headline_count = news.get("headline_count_14d")
-    chatter_count = news.get("chatter_count_14d")
-    parts = [
-        f"Google News: {format_count(headline_count)} items",
-        f"social chatter: {format_count(chatter_count)} items",
-    ]
-    unavailable = [
-        label
-        for label, available in (
-            ("Google News", news.get("headline_feed_available")),
-            ("social chatter", news.get("chatter_feed_available")),
-        )
-        if available is False
-    ]
-    suffix = f"; unavailable feeds: {', '.join(unavailable)}" if unavailable else ""
-    return f"{', '.join(parts)} over the last 14 days{suffix}."
+    if headline_count is None:
+        return "Google News coverage is unavailable for this snapshot."
+    noun = "headline" if headline_count == 1 else "headlines"
+    return f"Google News captured {format_count(headline_count)} {noun} over the last 14 days."
 
 
 def build_macro_message(macro: dict) -> str:

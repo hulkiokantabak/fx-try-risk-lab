@@ -1030,10 +1030,31 @@ function scoreChartFromHistory(history, snapshot) {
   };
 }
 
+function attentionMetric(snapshot) {
+  const views = snapshot.lira_attention;
+  const metric = {
+    label: "Lira article views · 14 days",
+    observationText: sourceObservationText(snapshot, [["Wikimedia", "wikimedia_lira"]]),
+  };
+  if (finite(views?.tr?.views) === null || finite(views?.en?.views) === null) {
+    return { ...metric, value: "Unavailable", detail: "Both language editions need 28 complete days." };
+  }
+  const change = (edition) => finite(edition.change_pct) === null ? "no baseline" : formatChange(edition.change_pct, 1);
+  return {
+    ...metric,
+    value: `TR ${formatNumber(views.tr.views, 0)} · EN ${formatNumber(views.en.views, 0)}`,
+    detail: `Against the prior 14 days · Turkish ${change(views.tr)} · English ${change(views.en)}. Views measure attention only.`,
+  };
+}
+
 function renderHeadlines(snapshot) {
   const container = byId("headline-list");
   clearNode(container);
   const headlines = normalizeArray(snapshot.news?.recent_headlines).slice(0, 6);
+  const count = finite(snapshot.news?.headline_count_14d);
+  const coverage = count === null ? "14-day count unavailable" : `${formatNumber(count, 0)} captured in 14 days`;
+  const shown = count > headlines.length ? ` · showing the latest ${headlines.length}` : "";
+  setText("headline-coverage", `${coverage}${shown} · ${sourceObservationText(snapshot, [["Google News", "google_news_rss"]])}`);
   if (!headlines.length) {
     appendText(
       container,
@@ -1170,7 +1191,7 @@ function renderSnapshot(snapshot) {
     { label: "Fed funds / US 2Y", value: `${formatNumber(snapshot.macro?.global?.fed_funds, 2)}% / ${formatNumber(snapshot.macro?.global?.us_2y, 2)}%`, detail: `Annual rates · US 10Y ${formatNumber(snapshot.macro?.global?.us_10y, 2)}% · broad dollar 20-session ${formatChange(snapshot.macro?.global?.broad_dollar_change_20d)}`, observationText: sourceObservationText(snapshot, [["Fed funds", "fred_fedfunds"], ["US 2Y", "fred_dgs2"], ["US 10Y", "fred_dgs10"], ["Broad dollar", "fred_dtwexbgs"]]) },
     { label: "CBRT policy rate", value: `${formatNumber(snapshot.macro?.turkey?.policy_rate, 2)}%`, detail: "One-week repo rate, percent p.a.", observationText: sourceObservationText(snapshot, [["CBRT policy rate", "cbrt_policy_rate"]]) },
     { label: "Official reserve assets", value: finite(snapshot.macro?.turkey?.official_reserve_assets) === null ? "n/a" : `$${formatNumber(snapshot.macro.turkey.official_reserve_assets / 1000, 1)}bn`, detail: `USD billions · latest four-week change ${formatChange(snapshot.macro?.turkey?.official_reserve_assets_change_4w)}`, observationText: sourceObservationText(snapshot, [["CBRT reserves", "cbrt_reserves"]]) },
-    { label: "Headline / chatter load", value: `${formatNumber(snapshot.news?.headline_count_14d, 0)} / ${formatNumber(snapshot.news?.chatter_count_14d, 0)}`, detail: "Items captured over the latest 14 days", observationText: sourceObservationText(snapshot, [["Google News", "google_news_rss"], ["Reddit", "reddit_rss"]]) },
+    attentionMetric(snapshot),
   ]);
 
   renderLineChart("market-chart", "market-chart-legend", "market-chart-meta", "market-chart-table", snapshot.charts?.market_trend, "%");
