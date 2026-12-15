@@ -13,42 +13,41 @@ jobs:
       - uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97
         with:
           python-version: '3.12'
-      - name: Check Mastodon public tag feeds without retaining content
+      - name: Check aggregate volume in Turkish and English
         run: |
           python - <<'PY'
+          import re, json, time, html
           from datetime import datetime, UTC, timedelta
           from email.utils import parsedate_to_datetime
+          from urllib.parse import quote, urlencode
           from urllib.request import urlopen, Request
-          import time, re
           from xml.etree import ElementTree as E
-          recent = datetime.now(UTC)-timedelta(days=14)
-          union=set()
-          for tag in ["tcmb","usdtry","turkishlira","cbrt","t%C3%BCrkliras%C4%B1","dolar"]:
-              time.sleep(1)
+          start=datetime.now(UTC)-timedelta(days=14)
+          def load(url):
+              time.sleep(.6)
+              with urlopen(Request(url,headers={'User-Agent':'FX-TRY-Risk-Lab/1.0 (+https://github.com/hulkiokantabak/fx-try-risk-lab)'}),timeout=9) as f:
+                  return f.read(3000000)
+          tr=re.compile(r'\b(?:tcmb|usd/?try|dolar[/ ]?tl|Türk lirası|CBRT|Turkish lira|Turkish central bank|Türkiye Cumhuriyet Merkez Bankası|merkez bankası|döviz kuru|dolar kuru)\b',re.I)
+          def report(key,rows):
+              seen={k:(d,s) for d,s,k in rows if d>=start}
+              matches=[d for d,s in seen.values() if tr.search(s)]
+              print('RESULT',key,'total',len(rows),'recent',len(seen),'matches',len(matches),'latest hit',max(matches).date() if matches else None, 'oldest',min([d for d,s,k in rows]).date() if rows else None)
+          for tag in ["ekonomi","döviz","faiz","enflasyon","dolartl","merkezbankası","borsa","türkiye"]:
               try:
-                  u='https://mastodon.social/tags/'+tag+'.rss'
-                  with urlopen(Request(u,headers={'User-Agent':'FX-TRY-Risk-Lab/1.0 (+https://github.com/hulkiokantabak/fx-try-risk-lab)', 'Accept':'application/rss+xml'}),timeout=12) as r:
-                      data=r.read(1024**2)
-                      print("Tag",tag, r.status,len(data),r.geturl()==u,r.headers.get('Content-Type'))
+                  data=load('https://mastodon.social/tags/'+quote(tag)+'.rss')
                   assert b'<!DOCTYPE' not in data and b'<!ENTITY' not in data
-                  root=E.fromstring(data)
-                  rows=root.findall('channel/item')
-                  dates=[]; ids=set(); match=0; local=0; links=0; cats=0; textOnly=0
-                  for row in rows:
-                      when=parsedate_to_datetime(row.findtext("pubDate"))
-                      dates.append(when)
-                      if when < recent:continue
-                      guid=row.findtext('guid') or row.findtext('link')
-                      ids.add(guid)
-                      vals=(row.findtext('description') or '') + ' '+ (row.findtext('title') or '')
-                      if re.search(r"Türk|turkey|central bank|lira|döviz|usdtry|dolar.{0,10}(tl|try)|enflasyon|faiz|merkez bank|TCMB|TL\b",vals,re.I):match+=1
-                      if re.search(r'[\u0130ıŞşĞğ]',vals):local+=1
-                      if row.findtext('link'):links+=1
-                      if row.findall('category'):cats+=1
-                      if not re.search(r'href="https?://[^"]+"[^>]*>(?:<span[^>]*>)?https?',vals):textOnly+=1
-                  print(tag,"rows",len(rows),"recent dates",len(ids),"relevance",match,"TR characters",local,"link",links,"categories",cats,"noURL",textOnly,"latest",max(dates).date() if dates else None,"oldest",min(dates).date() if dates else None,"fields",sorted(set(k.tag for k in rows[0])) if rows else [])
-                  if tag!="dolar":union.update(ids)
-              except Exception as exc:
-                  print(tag,type(exc).__name__,getattr(exc,"code",None))
-          print("unique recent",len(union))
+                  rows=E.fromstring(data).findall('channel/item')
+                  report(tag,[(parsedate_to_datetime(r.findtext('pubDate')),html.unescape(re.sub('<[^>]*>','',r.findtext('description') or '')),r.findtext('guid')) for r in rows])
+              except Exception as ex:print("FAIL",tag,type(ex).__name__,getattr(ex,'code',None))
+          for q in ['"Turkish lira"','USDTRY','CBRT','TCMB','"Turkish central bank"']:
+              try:
+                  res=json.loads(load('https://hn.algolia.com/api/v1/search_by_date?'+urlencode(dict(query=q,hitsPerPage=70))))
+                  report("HN "+q,[(datetime.fromisoformat(r['created_at']),(r.get('comment_text') or '')+(r.get('title') or ''),r['objectID']) for r in res['hits']])
+              except Exception as ex:print("FAIL",q,type(ex).__name__,getattr(ex,'code',None))
+          for author in ['turhanbozkurt.bsky.social','cangoz.bsky.social','volkanyildirim.bsky.social','mehmetsongur.bsky.social','elitfinans.bsky.social','cnbce.com','ekonomim.com']:
+              try:
+                  data=json.loads(load('https://public.api.bsky.app/xrpc/app.bsky.feed.getAuthorFeed?'+urlencode(dict(actor=author,filter='posts_no_replies',limit=80))))
+                  posts=[x['post'] for x in data['feed'] if 'reason' not in x]
+                  report('BS '+author,[(datetime.fromisoformat(r['record']['createdAt']),r['record'].get('text',''),r['uri']) for r in posts])
+              except Exception as ex:print("FAIL",author,type(ex).__name__,getattr(ex,'code',None))
           PY
