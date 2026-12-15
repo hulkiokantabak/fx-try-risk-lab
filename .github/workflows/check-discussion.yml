@@ -13,45 +13,42 @@ jobs:
       - uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97
         with:
           python-version: '3.12'
-      - name: Check independent topical coverage and public feeds
+      - name: Verify public discussion relevance, duplication and coverage
         run: |
           python - <<'PY'
-          import re, json, time, html
+          import re, json, time, html, collections
           from datetime import datetime, UTC, timedelta
-          from email.utils import parsedate_to_datetime
           from urllib.parse import quote, urlencode
           from urllib.request import urlopen, Request
-          from xml.etree import ElementTree as E
           now=datetime.now(UTC)
           start=now-timedelta(days=14)
-          def load(url):
-              time.sleep(.45)
-              with urlopen(Request(url,headers={'User-Agent':'FX-TRY-Risk-Lab/1.0 (+https://github.com/hulkiokantabak/fx-try-risk-lab)'}),timeout=10) as f:
-                  return f.read(3000000)
           def get(url):
-              try:return json.loads(load(url))
-              except Exception as ex: print('FAIL',url.split('?')[0],type(ex).__name__,getattr(ex,'code',None));return {}
-          tr=re.compile(r'\b(?:tcmb|usd/?try|dolar[/ ]?tl|Türk lirası|CBRT|Turkish lira|Turkish central bank|Türkiye Cumhuriyet Merkez Bankası|merkez bankası|döviz kuru|dolar kuru)\b',re.I)
-          for project,article in [('tr','Türk_lirası'),('en','Turkish_lira')]:
-              url=f'https://wikimedia.org/api/rest_v1/metrics/pageviews/per-article/{project}.wikipedia.org/all-access/user/{quote(article)}/daily/{now-timedelta(days=45):%Y%m%d}/{now-timedelta(days=1):%Y%m%d}'
-              d=get(url).get('items',[])
-              print("WIKI",project,len(d),d[-1:] if d else None)
-          print('ACCESS',get('https://mastodon.social/api/v2/instance').get('configuration',{}).get('timelines_access'))
-          for tag in ['ekonomi','faiz','enflasyon','döviz','türkiye','borsa','lira']:
+              time.sleep(.45)
+              with urlopen(Request(url,headers={'User-Agent':'FX-TRY-Risk-Lab/1.0 (+https://github.com/hulkiokantabak/fx-try-risk-lab)','Accept':'application/json'}),timeout=10) as f:
+                  return json.loads(f.read(3200000))
+          tr=re.compile(r'\b(?:tcmb|usd[ /-]?try|dolar[ /-]?tl|Türk ?lirası\w*|CBRT|Turkish ?lira|Turkish central bank|Türkiye Cumhuriyet Merkez Bankası|merkez bankası\w*|döviz kuru\w*|dolar kuru\w*|dolartl|usd[ /-]?tl)\b',re.I)
+          def show(key,rows):
+              hits=[(t,d,a,bot) for t,d,a,bot in rows.values() if tr.search(t) and start<=d<=now]
+              print("RESULT",key,"sample",len(rows),"oldest",min([d for t,d,a,b in rows.values()]).date() if rows else None,"matches",len(hits),"unique texts",len({t for t,d,a,b in hits}),"accounts",len({a for t,d,a,b in hits}),"self-marked bot",sum(b for t,d,a,b in hits),"nonbot authors",len({a for t,d,a,b in hits if not b}),"recent",max([d for t,d,a,b in hits]).date() if hits else None,"terms",dict(collections.Counter(tr.search(t)[0].lower()[:12] for t,d,a,b in hits)))
+          for group in [['ekonomi','tcmb','usdtry','faiz'],['döviz','enflasyon','türklirası','cbrt'],['turkishlira','dolartl','merkezbankası','türklirasi']]:
               try:
-                  data=load('https://mastodon.social/tags/'+quote(tag)+'.rss')
-                  assert b'<!DOCTYPE' not in data and b'<!ENTITY' not in data
-                  rows=E.fromstring(data).findall('channel/item')
-                  texts={r.findtext('link'):html.unescape(re.sub('<[^>]*>','',r.findtext('description') or '')) for r in rows if parsedate_to_datetime(r.findtext('pubDate'))>=start}
-                  print("MAST",tag,len(texts),'accounts',len({url.rsplit('/',1)[0] for url in texts}),'hits',[tr.search(s)[0] for s in texts.values() if tr.search(s)],'TR',sum(bool(re.search('[ıİşŞğĞ]',s))for s in texts.values()))
-              except Exception as ex:print("FAIL",tag,type(ex).__name__,getattr(ex,'code',None))
-          bs='https://public.api.bsky.app/xrpc/app.bsky.'
-          for topic in ['ekonomi','finans','borsa','türkçe']:
-              feeds=get(bs+'unspecced.getPopularFeedGenerators?'+urlencode(dict(query=topic,limit=10))).get('feeds',[])
-              for f in feeds[:6]:
-                  if re.fullmatch(r'at://did:[\w.:%-]+/app.bsky.feed.generator/[\w.-]+',f['uri']):
-                      print('FEED',ascii(f['displayName'][:48]),f['uri'],f.get('likeCount'),f.get('acceptsInteractions'))
-          for topic in ['ekonomi','finans','Turhan Bozkurt','Mahfi Eğilmez','Hakan Kara','Uğur Gürses','İris Cibre','Kerim Rota','Atilla Yeşilada','Özgür Demirtaş','Emrah Lafçı','Alaattin Aktaş','Şenol Babuşcu']:
-              actors=get(bs+'actor.searchActors?'+urlencode(dict(q=topic,limit=8))).get('actors',[])
-              print("CANDIDATE",topic,[(i['handle'],i.get("followersCount")) for i in actors[:(8 if topic in ['ekonomi','finans'] else 2)] if re.fullmatch(r'[a-z0-9.-]{1,65}',i.get('handle',''))])
+                  q={'limit':40,'any[]':group[1:]};rows={}
+                  for i in range(16):
+                      data=get('https://mastodon.social/api/v1/timelines/tag/'+quote(group[0])+'?'+urlencode(q,doseq=True))
+                      if not data:break
+                      for p in data:
+                          msg=html.unescape(re.sub('<[^>]*>','',p["content"]))
+                          rows[p['uri']]=(msg,datetime.fromisoformat(p["created_at"]),p["account"]["id"],p["account"]["bot"])
+                      print('PAGE',group[0],i,len(data),len(rows),data[-1]['created_at'][:10])
+                      if datetime.fromisoformat(data[-1]["created_at"])<start:break
+                      q["max_id"]=data[-1]['id']
+                  show('Mastodon '+group[0],rows)
+              except Exception as ex:print("FAIL",group[0],type(ex).__name__,getattr(ex,'code',None))
+          bs='https://public.api.bsky.app/xrpc/app.bsky.feed.'
+          for uri in ["at://did:plc:ykzmsemoxmlzmrci2p77eqkm/app.bsky.feed.generator/aaabai5w2gm66","at://did:plc:tstxrz6gs6nz3sihnke37p44/app.bsky.feed.generator/aaalh2ptunwgq","at://did:plc:ykzmsemoxmlzmrci2p77eqkm/app.bsky.feed.generator/turkce","at://did:plc:pzxvo6f6clysxyqicm3y3bfa/app.bsky.feed.generator/ekonomsky","at://did:plc:xw42xtdh32cmhaxlezkeiovk/app.bsky.feed.generator/reed-ekonomi","at://did:plc:j75k35kcntigdfk72svvuyw3/app.bsky.feed.generator/TurkHaber","at://did:plc:ckihwr7sttgvyb2fnypjg4or/app.bsky.feed.generator/aaajmubgjo24i","at://did:plc:tstxrz6gs6nz3sihnke37p44/app.bsky.feed.generator/aaalh7hhv7u7o"]:
+              try:
+                  data=get(bs+'getFeed?'+urlencode(dict(feed=uri,limit=100)))
+                  posts=[x['post'] for x in data['feed'] if 'reason' not in x]
+                  show(uri.split('/')[-1],{r['uri']:(r['record'].get('text',''),datetime.fromisoformat(r['record']['createdAt']),r['author']['did'],False) for r in posts})
+              except Exception as ex:print("FAIL",uri.split('/')[-1],type(ex).__name__,getattr(ex,'code',None))
           PY
