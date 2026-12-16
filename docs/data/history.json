@@ -3346,24 +3346,24 @@
     "data_cutoff": "2026-12-14T00:00:00Z"
   },
   {
-    "as_of": "2026-12-16T02:20:42Z",
+    "as_of": "2026-12-16T17:15:16Z",
     "primary_horizon": "1m",
-    "primary_score": 9.5,
+    "primary_score": 9.7,
     "curve": {
-      "1w": 10.2,
-      "1m": 9.5,
-      "3m": 20.8,
-      "6m": 27.5,
-      "1y": 45.2
+      "1w": 8.2,
+      "1m": 9.7,
+      "3m": 19.1,
+      "6m": 24.0,
+      "1y": 43.6
     },
     "market_regime": "Market pressure contained",
     "macro_regime": "Domestic support is mixed",
-    "headline": "The primary exact-terminal estimate is 9.5% (contained depreciation risk). Public headline volume is elevated, but it remains contextual and is not an input to the empirical estimate.",
+    "headline": "The primary exact-terminal estimate is 9.7% (contained depreciation risk). Public headline volume is elevated, but it remains contextual and is not an input to the empirical estimate.",
     "stance": "Contained depreciation",
     "evidence_coverage": "high",
     "confidence": "high",
-    "forecast_id": "fxtry-2026-12-15T00:00:00Z-0812e1384df745a2a85e818d",
+    "forecast_id": "fxtry-2026-12-16T00:00:00Z-682900fb32cdbe5d421e4485",
     "model_version": "empirical-regime-v2.2.0",
-    "data_cutoff": "2026-12-15T00:00:00Z"
+    "data_cutoff": "2026-12-16T00:00:00Z"
   }
 ]
