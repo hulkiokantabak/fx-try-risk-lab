@@ -1,7 +1,7 @@
 {
   "schema_version": "2.0",
   "forecast_id": "fxtry-2026-12-21T00:00:00Z-9123236516fadf5a288a61a8",
-  "generated_at": "2026-12-24T13:54:56Z",
+  "generated_at": "2026-12-25T13:49:27Z",
   "data_cutoff": "2026-12-21T00:00:00Z",
   "primary_horizon": "1m",
   "thresholds": {
@@ -101,7 +101,7 @@
     "deck": "The primary exact-terminal estimate is 7.6% (contained depreciation risk). Market, macro and news lenses are displayed separately and do not alter this model output.",
     "primary_message": "The primary exact-terminal estimate is 7.6% (contained depreciation risk). Market, macro and news lenses are displayed separately and do not alter this model output.",
     "market_message": "USD/TRY is +1.68% over 20 sessions, with TRY vs peers at +1.13%.",
-    "macro_message": "Broad dollar change is +2.13%, while official reserves are -9.22% over the latest reserve window.",
+    "macro_message": "Global-rates feeds were incomplete in this snapshot. They were marked unavailable and did not alter the price-history model.",
     "news_message": "Google News captured 5 headlines over the last 14 days."
   },
   "why_read": [
@@ -113,12 +113,12 @@
     {
       "label": "Domestic context",
       "title": "Domestic policy and reserve context",
-      "detail": "Policy rate is 36.00%, and official reserves changed -9.22% over the latest valid window."
+      "detail": "Policy rate is 36.00%, and official reserves changed +0.91% over the latest valid window."
     },
     {
       "label": "Unclear",
       "title": "External macro is still cloudy",
-      "detail": "One or more contextual public feeds were unavailable. The core price-history model is unaffected, but the missing context must not be read as neutral evidence."
+      "detail": "The external macro lens is UNKNOWN because key global-rate feeds were incomplete."
     }
   ],
   "trigger_cards": [
@@ -130,12 +130,12 @@
     {
       "title": "Reserve trend",
       "detail": "A renewed decline would weaken the contextual reserve cushion. It does not mechanically change the empirical curve.",
-      "now": "Now -9.22% over 4 weeks"
+      "now": "Now +0.91% over 4 weeks"
     },
     {
       "title": "Volatility regime",
       "detail": "If global and EM volatility break higher together, that would flag greater short-horizon contextual stress. The empirical estimate changes only with its price-history inputs.",
-      "now": "Now VIX/VXEEM are 15.68/26.72"
+      "now": "Now VIX/VXEEM are 14.82/25.49"
     }
   ],
   "charts": {
@@ -325,11 +325,6 @@
           "label": "Primary score",
           "points": [
             {
-              "date": "2026-11-12",
-              "value": 8.7,
-              "stance": "Contained depreciation"
-            },
-            {
               "date": "2026-11-13",
               "value": 9.5,
               "stance": "Contained depreciation"
@@ -473,6 +468,11 @@
               "date": "2026-12-24",
               "value": 7.6,
               "stance": "Contained depreciation"
+            },
+            {
+              "date": "2026-12-25",
+              "value": 7.6,
+              "stance": "Contained depreciation"
             }
           ]
         }
@@ -512,35 +512,35 @@
       }
     ],
     "volatility": {
-      "VIX": 15.68,
-      "VXEEM": 26.72,
-      "VVIX": 81.53,
-      "OVX": 38.04,
-      "GVZ": 26.96
+      "VIX": 14.82,
+      "VXEEM": 25.49,
+      "VVIX": 79.12,
+      "OVX": 36.79,
+      "GVZ": 25.59
     },
     "scores": {
       "market_pressure": 34.3,
-      "volatility_pressure": 30.7
+      "volatility_pressure": 26.6
     }
   },
   "macro": {
-    "regime_label": "Domestic support is mixed",
+    "regime_label": "Domestic policy and reserves are supportive",
     "global": {
       "fed_funds": null,
       "us_2y": 4.85,
       "us_10y": 5.02,
-      "broad_dollar_change_20d": 2.135
+      "broad_dollar_change_20d": null
     },
     "turkey": {
       "policy_rate": 36.0,
-      "official_reserve_assets": 144301.0,
-      "fx_reserves": 49131.0,
-      "official_reserve_assets_change_4w": -9.216,
-      "fx_reserves_change_4w": -4.827
+      "official_reserve_assets": 143260.0,
+      "fx_reserves": 49569.0,
+      "official_reserve_assets_change_4w": 0.907,
+      "fx_reserves_change_4w": 15.883
     },
     "scores": {
-      "global_pressure": 72.1,
-      "domestic_pressure": 50.7
+      "global_pressure": 81.4,
+      "domestic_pressure": 11.7
     }
   },
   "news": {
@@ -559,48 +559,43 @@
         "published_at": "2026-12-21"
       },
       {
-        "title": "Fitch cuts Turkey\u2019s growth forecasts, raises inflation projections - Turkish Minute",
-        "link": "https://news.google.com/rss/articles/CBMiqgFBVV95cUxPTWNKZUxabXF2MXozTTY3ZHF6YWh3WnhLcTVhZkl2YzZvbUhXVzlNeU9RUnoxcnY5VjQ5U3hwbUM4ajlLaFdJTnZ2SnZNZEItNjVHLWhNcGpBWHJxQjNYbmtpRTJ6LUszNFBMSnFtOFU0SGhEMnFWcXFhWkNxa0JlS1dJUUFQcXd5cnhwWFZQTUxPVGdsNzR5d25OZVFoYWdKNlhZM3doQVhad9IBrwFBVV95cUxQSjU4djBmLVYzMENoZzVBWVN2WHVXSTFibEp5LTN2a2s1dU5uZ2FwbEFDQW5zbzVQSWNuU25zT2t6eEJtQVp3X3IzaVNaZUNzU1NWZGQ0eTZRbWpDb08yQ3l4X29JR2lydElGbFEyVUJuM0JtUDQzS0haNER3QzJERFNjUll1VmJjUERfUGV1dGZNRGNaVk00Y3gxdzJJdS0wN3ZWNTBWZTBhamFmWXZv?oc=5",
-        "published_at": "2026-12-11"
-      },
-      {
-        "title": "Markets expect Turkey\u2019s year-end inflation to exceed government forecast - Turkish Minute",
-        "link": "https://news.google.com/rss/articles/CBMiswFBVV95cUxPdG1qLU5Qa3JuTEFDNjJQejN1SVZYTHRLbEF5dE11Tl9hdVo4akRqX04ybUx2SzdhTEZjeDVKMHd1UjBCcXlWbVJ0TmsxTGhRNUdaWXY2cmtpdlVZOVU3NEdfUjE5aExLeFlOR3Izb1dXaFo3YXlnSU1wSno3OHdCT3U4YnhNODJ5cmxLWjYweWdldmNTU29LV1R3N0t4cnYyNEQ0SFo5UG5lYmRJbHhKeXk3d9IBuAFBVV95cUxNMEo0TmxMRlM3b1FsOUNoZHFodzBmUHVhc2E4a3U4cUNaNjNQQnA0SUZWd3hULXhqSks1LV9xdzl0WTQyeWtmNF9iZXcyYWR6ZnJEcHE3WkJ4Z3N5U3J2WG9Ea0tmdVJoR0ctSDhYR1JIYjBuUm5IdjIxOEZERnI0WGRJSWRkWDRWNjBIaWNBMzNlU0liWUZVbmJuVGxfZDJCUXRKZG8tTWdudjhNSjdoLWlZaXFGM2tX?oc=5",
-        "published_at": "2026-12-11"
-      },
-      {
         "title": "Turkish Central bank keeps inflation target at 5pct - Yeni Safak English",
         "link": "https://news.google.com/rss/articles/CBMilwFBVV95cUxOa1RieEhTeXZDV2ctNkN5STRsd0gxNmZ4VEcyRTBTZVJUNUJfc0tsdlN3QVpweWZzYjBKM0FkanAwYkI5ZEpYdDM1c1A2eC1hbllzUENEak1oclZqNV8zemREOHgzS2M2QmNIS3lFWnNhcUMyX3cxakxFTGRvd1Vza2hKalFtUzd5TVNPdWhxaS1ISzBDVF9v?oc=5",
         "published_at": "2026-12-22"
+      },
+      {
+        "title": "Turkish central bank outlines 2027 goals; inflation target of 5% to stay | Gulf Times - Gulf Times",
+        "link": "https://news.google.com/rss/articles/CBMivgFBVV95cUxPamZJaHVjbXdFZndubmcxUlF1cEdIZGJZa3ZLVmpST2hYRTJ0Ym1ZaC1BWC1MOU93M212VF9Cb2ZzZkE2QmZDTjdZR2pNS1lHa2JDdVpPSFBGUWdxUmRRRU41M0RrbndZd0llZmxfV0RsTE9fMFprUnU2UlZuWTlJaU4yMUttZTZKcmVpYzViUjNmUml3NVoxd0NTVDE5OFhQdlBNdjVzYXhaNk1ySzcwS0ZCbmlUWnRHR0s4MHZn0gHDAUFVX3lxTE0wM1lCT2xITFp1SGdrZGQtanZKRXJ2SDNLNW5IZ0l1Zm9rVE9LaFZ0RThQbHVQUFM5LWZqaXVQeV9TR0VibU5lbnVDeUliY2R2Q1pNN0hrR3hfNGVCZmJYTXRrd1M1SWluZW1oX1QwWW9iaUZuY3JQSmtGWnQ5ck1pYjh5bGtfUVhQNzBsaE9CYVNiSUdBbVJBYXVINS1ZbXZ0WDVEX2NkdE1kQ1Z2SzhqanQ0Zm9WVHV5bFV2dDZVSkYxOA?oc=5",
+        "published_at": "2026-12-19"
+      },
+      {
+        "title": "Turkish inflation hits highest level under Erdogan's rule / Mustafa Sonmez - \u06a9\u0631\u062f\u067e\u0631\u0633",
+        "link": "https://news.google.com/rss/articles/CBMirwFBVV95cUxOUjFVNnVYUTJsVEw2U0Y0NVVKVmI0S0NLaW95LVp0RmllZzFxNml3QXRvU0VuUFRmcjUyVVBXb3FPb3cyeXFMUGt4T1ZiQS00WmIweFZQWVNuc293YkNwOXpLdXJKazFwSTc1dHFwZG5IMEJ2eGRrVlJmekFOUHJ4TUh3U1cwcUlFalFLcUpnbXU4OVVqcWE5b242QnNDQkRpdTdhQWZEMUZNRUFMNHJv?oc=5",
+        "published_at": "2026-12-21"
       }
     ]
   },
   "lira_attention": {
-    "window_start": "2026-12-10",
-    "window_end": "2026-12-23",
-    "previous_start": "2026-11-26",
-    "previous_end": "2026-12-09",
+    "window_start": "2026-12-11",
+    "window_end": "2026-12-24",
+    "previous_start": "2026-11-27",
+    "previous_end": "2026-12-10",
     "tr": {
-      "views": 1321,
+      "views": 1323,
       "previous_views": 1311,
-      "change_pct": 0.8
+      "change_pct": 0.9
     },
     "en": {
-      "views": 5665,
-      "previous_views": 4769,
-      "change_pct": 18.8
+      "views": 5603,
+      "previous_views": 4784,
+      "change_pct": 17.1
     }
   },
   "reasons": [
     {
       "title": "Global macro",
-      "detail": "Broad dollar is +2.13% over 20 sessions, with US 2Y at 4.85%.",
-      "score": 72.1
-    },
-    {
-      "title": "Turkey policy and reserves",
-      "detail": "Policy rate is 36.00%, and official reserves changed -9.22% over the latest valid window.",
-      "score": 50.7
+      "detail": "Broad dollar is n/a over 20 sessions, with US 2Y at 4.85%.",
+      "score": 81.4
     },
     {
       "title": "Price action",
@@ -609,14 +604,19 @@
     },
     {
       "title": "Volatility",
-      "detail": "VIX is 15.68, VXEEM is 26.72.",
-      "score": 30.7
+      "detail": "VIX is 14.82, VXEEM is 25.49.",
+      "score": 26.6
+    },
+    {
+      "title": "Turkey policy and reserves",
+      "detail": "Policy rate is 36.00%, and official reserves changed +0.91% over the latest valid window.",
+      "score": 11.7
     }
   ],
   "watchlist": [
     "Watch whether USD/TRY keeps outrunning the peer basket; current 20-session gap is +1.13%.",
-    "Watch reserve trend updates from CBRT; official reserve assets are -9.22% over the latest reserve window.",
-    "Watch global volatility proxies; VIX/VXEEM are 15.68/26.72.",
+    "Watch reserve trend updates from CBRT; official reserve assets are +0.91% over the latest reserve window.",
+    "Watch global volatility proxies; VIX/VXEEM are 14.82/25.49.",
     "Watch headline intensity; the current 14-day count is 5 news items."
   ],
   "warnings": [
@@ -626,12 +626,11 @@
     "ECB EUR/BRL: Fetch failed for data-api.ecb.europa.eu (TimeoutError); using cached last-good data",
     "ECB EUR/HUF: Fetch failed for data-api.ecb.europa.eu (TimeoutError); using cached last-good data",
     "ECB EUR/PLN: Fetch failed for data-api.ecb.europa.eu (TimeoutError); using cached last-good data",
-    "Monthly Effective Federal Funds Rate: Federal Reserve H.15 latest observation is 53.6 days old; freshness gate is 50 days, FRED TimeoutError; cached fallback also failed: latest observation is 53.6 days old; freshness gate is 50 days",
-    "Broad Trade-Weighted US Dollar Index: Federal Reserve H.10 unexpected Board series dimensions, FRED skipped after timeout; using cached last-good data",
-    "CBRT reserves: expected one CBRT workbook matching the weekly release; using cached last-good data"
+    "Monthly Effective Federal Funds Rate: Federal Reserve H.15 latest observation is 54.6 days old; freshness gate is 50 days, FRED TimeoutError; cached fallback also failed: latest observation is 54.6 days old; freshness gate is 50 days",
+    "Broad Trade-Weighted US Dollar Index: Federal Reserve H.10 unexpected Board series dimensions, FRED skipped after timeout; cached fallback also failed: latest observation is 14.6 days old; freshness gate is 14 days"
   ],
   "history_entry": {
-    "as_of": "2026-12-24T13:54:56Z",
+    "as_of": "2026-12-25T13:49:27Z",
     "primary_horizon": "1m",
     "primary_score": 7.6,
     "curve": {
@@ -642,7 +641,7 @@
       "1y": 43.7
     },
     "market_regime": "Market pressure contained",
-    "macro_regime": "Domestic support is mixed",
+    "macro_regime": "Domestic policy and reserves are supportive",
     "headline": "The primary exact-terminal estimate is 7.6% (contained depreciation risk). Market, macro and news lenses are displayed separately and do not alter this model output.",
     "stance": "Contained depreciation",
     "evidence_coverage": "medium",
@@ -3293,17 +3292,17 @@
       "ecb_eurtry",
       "ecb_eurusd"
     ],
-    "available_source_count": 19,
+    "available_source_count": 18,
     "total_source_count": 20,
-    "fresh_count": 11,
-    "stale_count": 8,
-    "unavailable_count": 1,
-    "coverage_ratio": 0.95,
+    "fresh_count": 12,
+    "stale_count": 6,
+    "unavailable_count": 2,
+    "coverage_ratio": 0.9,
     "unavailable_sources": [
+      "fred_dtwexbgs",
       "fred_fedfunds"
     ],
     "unavailable_or_stale_sources": [
-      "cbrt_reserves",
       "ecb_eurbrl",
       "ecb_eurhuf",
       "ecb_eurpln",
@@ -3321,12 +3320,12 @@
         "id": "cboe_gvz",
         "label": "CBOE GVZ",
         "status": "fresh",
-        "fetched_at": "2026-12-24T13:58:40Z",
-        "latest_observation": "2026-12-23T00:00:00Z",
-        "observed_at": "2026-12-23T00:00:00Z",
+        "fetched_at": "2026-12-25T13:53:11Z",
+        "latest_observation": "2026-12-24T00:00:00Z",
+        "observed_at": "2026-12-24T00:00:00Z",
         "age_days": 1.6,
         "item_count": 800,
-        "checksum_sha256": "1f465626a71c3fdea8738fde7d9121c89a8c02d114e5dc0be545ee50b55d433f",
+        "checksum_sha256": "8854d78600ac2ef77cf6f95da4f8a076d023a2bd7fd4b473c02cff8f96f39c1c",
         "used_cache": false,
         "stale_after_days": 10,
         "last_error": null
@@ -3336,12 +3335,12 @@
         "id": "cboe_ovx",
         "label": "CBOE OVX",
         "status": "fresh",
-        "fetched_at": "2026-12-24T13:58:40Z",
-        "latest_observation": "2026-12-23T00:00:00Z",
-        "observed_at": "2026-12-23T00:00:00Z",
+        "fetched_at": "2026-12-25T13:53:11Z",
+        "latest_observation": "2026-12-24T00:00:00Z",
+        "observed_at": "2026-12-24T00:00:00Z",
         "age_days": 1.6,
         "item_count": 800,
-        "checksum_sha256": "4c4b175cef4eb9dd3c7b8f9e6f67d33bc0dcaf91c97c1445e07e2b96c00fd021",
+        "checksum_sha256": "c5030b03229a750540761bf838cbbca164efe6e0728ad9f8facfbee491ced1b3",
         "used_cache": false,
         "stale_after_days": 10,
         "last_error": null
@@ -3351,12 +3350,12 @@
         "id": "cboe_vix",
         "label": "CBOE VIX",
         "status": "fresh",
-        "fetched_at": "2026-12-24T13:58:39Z",
-        "latest_observation": "2026-12-23T00:00:00Z",
-        "observed_at": "2026-12-23T00:00:00Z",
+        "fetched_at": "2026-12-25T13:53:10Z",
+        "latest_observation": "2026-12-24T00:00:00Z",
+        "observed_at": "2026-12-24T00:00:00Z",
         "age_days": 1.6,
         "item_count": 800,
-        "checksum_sha256": "ded83acc54a75dba153a70d04ba150f8ddfbc3fab0f38b9297da0d2104062be6",
+        "checksum_sha256": "f5355cdc1d14c3c3265df5bb8f1dd3dd4448e9586902345dc079c40f499c233b",
         "used_cache": false,
         "stale_after_days": 10,
         "last_error": null
@@ -3366,12 +3365,12 @@
         "id": "cboe_vix9d",
         "label": "CBOE VIX9D",
         "status": "fresh",
-        "fetched_at": "2026-12-24T13:58:39Z",
-        "latest_observation": "2026-12-23T00:00:00Z",
-        "observed_at": "2026-12-23T00:00:00Z",
+        "fetched_at": "2026-12-25T13:53:11Z",
+        "latest_observation": "2026-12-24T00:00:00Z",
+        "observed_at": "2026-12-24T00:00:00Z",
         "age_days": 1.6,
         "item_count": 800,
-        "checksum_sha256": "7ddf377ef6408592afa90c87f721f3dc3356cca5192bba63c4ae452befca8e32",
+        "checksum_sha256": "3dfb5a82e62d8a8b570b7ae4f8232c32e21b68d1e99502ccd6aba6d6aa522f19",
         "used_cache": false,
         "stale_after_days": 10,
         "last_error": null
@@ -3381,12 +3380,12 @@
         "id": "cboe_vvix",
         "label": "CBOE VVIX",
         "status": "fresh",
-        "fetched_at": "2026-12-24T13:58:40Z",
-        "latest_observation": "2026-12-23T00:00:00Z",
-        "observed_at": "2026-12-23T00:00:00Z",
+        "fetched_at": "2026-12-25T13:53:11Z",
+        "latest_observation": "2026-12-24T00:00:00Z",
+        "observed_at": "2026-12-24T00:00:00Z",
         "age_days": 1.6,
         "item_count": 800,
-        "checksum_sha256": "723ff18dad3dcb0ccd6df8dc395eab1fbddd8767c58dd423ed143bcc1e233d1f",
+        "checksum_sha256": "683987dfffd51f3ac7ef671c6e2393aa055202de03e13a9088c06631f989061d",
         "used_cache": false,
         "stale_after_days": 10,
         "last_error": null
@@ -3396,12 +3395,12 @@
         "id": "cboe_vxeem",
         "label": "CBOE VXEEM",
         "status": "fresh",
-        "fetched_at": "2026-12-24T13:58:40Z",
-        "latest_observation": "2026-12-23T00:00:00Z",
-        "observed_at": "2026-12-23T00:00:00Z",
+        "fetched_at": "2026-12-25T13:53:11Z",
+        "latest_observation": "2026-12-24T00:00:00Z",
+        "observed_at": "2026-12-24T00:00:00Z",
         "age_days": 1.6,
         "item_count": 800,
-        "checksum_sha256": "81e21ce43507fb0fa30379bd2290bf1058ca43fab6c15cdf3a9f619b61e9a321",
+        "checksum_sha256": "6d8258b88893799bd62231acb1f66760890a325416c6241b605eaa29ae7f722e",
         "used_cache": false,
         "stale_after_days": 10,
         "last_error": null
@@ -3411,10 +3410,10 @@
         "id": "cbrt_policy_rate",
         "label": "CBRT policy rate",
         "status": "fresh",
-        "fetched_at": "2026-12-24T13:58:40Z",
+        "fetched_at": "2026-12-25T13:53:11Z",
         "latest_observation": "2026-10-23T00:00:00Z",
         "observed_at": "2026-10-23T00:00:00Z",
-        "age_days": 62.6,
+        "age_days": 63.6,
         "item_count": 58,
         "checksum_sha256": "18db1c34835c6373e598f3495a8c6b2c064cfabfd5587319132c1b233bb6d49e",
         "used_cache": false,
@@ -3426,18 +3425,18 @@
         "id": "cbrt_reserves",
         "label": "CBRT reserves",
         "provider": "CBRT",
-        "native_id": "URDL_20261211_ING",
+        "native_id": "URDL_20261218_ING",
         "provider_failures": [],
-        "status": "cached_fallback",
-        "fetched_at": "2026-12-23T13:53:23Z",
-        "latest_observation": "2026-12-11T00:00:00Z",
-        "observed_at": "2026-12-11T00:00:00Z",
-        "age_days": 13.6,
+        "status": "fresh",
+        "fetched_at": "2026-12-25T13:53:13Z",
+        "latest_observation": "2026-12-18T00:00:00Z",
+        "observed_at": "2026-12-18T00:00:00Z",
+        "age_days": 7.6,
         "item_count": 10,
-        "checksum_sha256": "587b7c827060d53228ed85b730d171dd1c80645866bb07f678be805043c15c39",
-        "used_cache": true,
+        "checksum_sha256": "ee20dbf42985263deb28e5f522f43b4374b6433c55c9afa13cd9de859308b8cb",
+        "used_cache": false,
         "stale_after_days": 45,
-        "last_error": "expected one CBRT workbook matching the weekly release"
+        "last_error": null
       },
       {
         "key": "ecb_eurbrl",
@@ -3447,7 +3446,7 @@
         "fetched_at": "2026-12-23T13:51:52Z",
         "latest_observation": "2026-12-22T00:00:00Z",
         "observed_at": "2026-12-22T00:00:00Z",
-        "age_days": 2.6,
+        "age_days": 3.6,
         "item_count": 800,
         "checksum_sha256": "a7d13550fdeb475f3a99fd81cac7caaa88eb0f1f0c970fe90b38bbded25d75d3",
         "used_cache": true,
@@ -3462,7 +3461,7 @@
         "fetched_at": "2026-12-23T13:52:05Z",
         "latest_observation": "2026-12-22T00:00:00Z",
         "observed_at": "2026-12-22T00:00:00Z",
-        "age_days": 2.6,
+        "age_days": 3.6,
         "item_count": 800,
         "checksum_sha256": "9385c0080255289c4ebbc286910f9042e8505df918f738a89ea6ea665326b272",
         "used_cache": true,
@@ -3477,7 +3476,7 @@
         "fetched_at": "2026-12-23T13:52:33Z",
         "latest_observation": "2026-12-22T00:00:00Z",
         "observed_at": "2026-12-22T00:00:00Z",
-        "age_days": 2.6,
+        "age_days": 3.6,
         "item_count": 800,
         "checksum_sha256": "c3293345265b290c169ea7fb42cf1d88ce253b79693df10da616d6bcd0861e5a",
         "used_cache": true,
@@ -3492,7 +3491,7 @@
         "fetched_at": "2026-12-23T13:50:51Z",
         "latest_observation": "2026-12-21T00:00:00Z",
         "observed_at": "2026-12-21T00:00:00Z",
-        "age_days": 3.6,
+        "age_days": 4.6,
         "item_count": 5000,
         "checksum_sha256": "213980bad2a9b37f9b808eacf152b5f4eedcb9f701702f7eef985bc1ad7b73d5",
         "used_cache": true,
@@ -3507,7 +3506,7 @@
         "fetched_at": "2026-12-23T13:51:09Z",
         "latest_observation": "2026-12-22T00:00:00Z",
         "observed_at": "2026-12-22T00:00:00Z",
-        "age_days": 2.6,
+        "age_days": 3.6,
         "item_count": 4978,
         "checksum_sha256": "227bfa829349e6ac14020023f55c23ffe49f6297fbac9a9774a99639cf056150",
         "used_cache": true,
@@ -3522,7 +3521,7 @@
         "fetched_at": "2026-12-23T13:51:38Z",
         "latest_observation": "2026-12-22T00:00:00Z",
         "observed_at": "2026-12-22T00:00:00Z",
-        "age_days": 2.6,
+        "age_days": 3.6,
         "item_count": 800,
         "checksum_sha256": "4d5f64f27918c739e6a5ea946e0d39074c2f6cdb9627d09dae0ea894fee5de65",
         "used_cache": true,
@@ -3537,10 +3536,10 @@
         "native_id": "RIFLGFCY10_N.B",
         "provider_failures": [],
         "status": "fresh",
-        "fetched_at": "2026-12-24T13:58:39Z",
+        "fetched_at": "2026-12-25T13:53:10Z",
         "latest_observation": "2026-12-22T00:00:00Z",
         "observed_at": "2026-12-22T00:00:00Z",
-        "age_days": 2.6,
+        "age_days": 3.6,
         "item_count": 800,
         "checksum_sha256": "b49bff487e0049d6a273474f04c5773c20bbbad70b3b566a9d4a4ea0bdb23eaa",
         "used_cache": false,
@@ -3555,10 +3554,10 @@
         "native_id": "RIFLGFCY02_N.B",
         "provider_failures": [],
         "status": "fresh",
-        "fetched_at": "2026-12-24T13:58:39Z",
+        "fetched_at": "2026-12-25T13:53:10Z",
         "latest_observation": "2026-12-22T00:00:00Z",
         "observed_at": "2026-12-22T00:00:00Z",
-        "age_days": 2.6,
+        "age_days": 3.6,
         "item_count": 800,
         "checksum_sha256": "439e98df17a2c32a4c3c9d74e7f075768c6441d073a900f466edaf4e0e99b974",
         "used_cache": false,
@@ -3572,14 +3571,14 @@
         "provider": "Federal Reserve H.10",
         "native_id": "JRXWTFB_N.B",
         "provider_failures": [],
-        "status": "cached_fallback",
+        "status": "unavailable",
         "fetched_at": "2026-12-21T15:28:32Z",
         "latest_observation": "2026-12-11T00:00:00Z",
         "observed_at": "2026-12-11T00:00:00Z",
-        "age_days": 13.6,
+        "age_days": 14.6,
         "item_count": 800,
         "checksum_sha256": "6340783e0d1a3cbd7d09e46922da0f084b81b0d100e30bc2c92f469766ac700a",
-        "used_cache": true,
+        "used_cache": false,
         "stale_after_days": 14,
         "last_error": "Federal Reserve H.10 unexpected Board series dimensions, FRED skipped after timeout"
       },
@@ -3594,24 +3593,24 @@
         "fetched_at": "2026-12-18T12:48:41Z",
         "latest_observation": "2026-11-01T00:00:00Z",
         "observed_at": "2026-11-01T00:00:00Z",
-        "age_days": 53.6,
+        "age_days": 54.6,
         "item_count": 800,
         "checksum_sha256": "77068e5c39330df11a8351ddb927cf25f2a58c8450195986c056778e326d5c4f",
         "used_cache": false,
         "stale_after_days": 50,
-        "last_error": "Federal Reserve H.15 latest observation is 53.6 days old; freshness gate is 50 days, FRED TimeoutError"
+        "last_error": "Federal Reserve H.15 latest observation is 54.6 days old; freshness gate is 50 days, FRED TimeoutError"
       },
       {
         "key": "google_news_rss",
         "id": "google_news_rss",
         "label": "Google News RSS",
         "status": "fresh",
-        "fetched_at": "2026-12-24T13:58:43Z",
+        "fetched_at": "2026-12-25T13:53:15Z",
         "latest_observation": "2026-12-23T12:18:41Z",
         "observed_at": "2026-12-23T12:18:41Z",
-        "age_days": 1.1,
+        "age_days": 2.1,
         "item_count": 25,
-        "checksum_sha256": "3898a9213c6dcb88cd7f69991c169339202dce477a1ff43a9a6515cd1959b750",
+        "checksum_sha256": "57ed5378a31f3f531cab88a66bfc8c7c7577da1a27e66be029f9b157e0293e77",
         "used_cache": false,
         "stale_after_days": 14,
         "last_error": null
@@ -3624,12 +3623,12 @@
         "native_id": "T\u00fcrk liras\u0131 (TR) \u00b7 Turkish lira (EN)",
         "provider_failures": [],
         "status": "fresh",
-        "fetched_at": "2026-12-24T13:58:44Z",
-        "latest_observation": "2026-12-23T00:00:00Z",
-        "observed_at": "2026-12-23T00:00:00Z",
+        "fetched_at": "2026-12-25T13:53:15Z",
+        "latest_observation": "2026-12-24T00:00:00Z",
+        "observed_at": "2026-12-24T00:00:00Z",
         "age_days": 1.6,
         "item_count": 28,
-        "checksum_sha256": "4bb4139d5c14be562503bdf2fb02235e574af737a9be0fe5cb147fd894cc031c",
+        "checksum_sha256": "a6b90e645d60a6ab02dc4d051d1493058ab53dac31ef1063c09ad4ce61e93be2",
         "used_cache": false,
         "stale_after_days": 3,
         "last_error": null
@@ -3639,121 +3638,121 @@
   "source_freshness": {
     "cboe_gvz": {
       "status": "fresh",
-      "latest_observation": "2026-12-23T00:00:00Z",
+      "latest_observation": "2026-12-24T00:00:00Z",
       "age_days": 1.6,
       "stale_after_days": 10
     },
     "cboe_ovx": {
       "status": "fresh",
-      "latest_observation": "2026-12-23T00:00:00Z",
+      "latest_observation": "2026-12-24T00:00:00Z",
       "age_days": 1.6,
       "stale_after_days": 10
     },
     "cboe_vix": {
       "status": "fresh",
-      "latest_observation": "2026-12-23T00:00:00Z",
+      "latest_observation": "2026-12-24T00:00:00Z",
       "age_days": 1.6,
       "stale_after_days": 10
     },
     "cboe_vix9d": {
       "status": "fresh",
-      "latest_observation": "2026-12-23T00:00:00Z",
+      "latest_observation": "2026-12-24T00:00:00Z",
       "age_days": 1.6,
       "stale_after_days": 10
     },
     "cboe_vvix": {
       "status": "fresh",
-      "latest_observation": "2026-12-23T00:00:00Z",
+      "latest_observation": "2026-12-24T00:00:00Z",
       "age_days": 1.6,
       "stale_after_days": 10
     },
     "cboe_vxeem": {
       "status": "fresh",
-      "latest_observation": "2026-12-23T00:00:00Z",
+      "latest_observation": "2026-12-24T00:00:00Z",
       "age_days": 1.6,
       "stale_after_days": 10
     },
     "cbrt_policy_rate": {
       "status": "fresh",
       "latest_observation": "2026-10-23T00:00:00Z",
-      "age_days": 62.6,
+      "age_days": 63.6,
       "stale_after_days": 75
     },
     "cbrt_reserves": {
-      "status": "cached_fallback",
-      "latest_observation": "2026-12-11T00:00:00Z",
-      "age_days": 13.6,
+      "status": "fresh",
+      "latest_observation": "2026-12-18T00:00:00Z",
+      "age_days": 7.6,
       "stale_after_days": 45
     },
     "ecb_eurbrl": {
       "status": "cached_fallback",
       "latest_observation": "2026-12-22T00:00:00Z",
-      "age_days": 2.6,
+      "age_days": 3.6,
       "stale_after_days": 10
     },
     "ecb_eurhuf": {
       "status": "cached_fallback",
       "latest_observation": "2026-12-22T00:00:00Z",
-      "age_days": 2.6,
+      "age_days": 3.6,
       "stale_after_days": 10
     },
     "ecb_eurpln": {
       "status": "cached_fallback",
       "latest_observation": "2026-12-22T00:00:00Z",
-      "age_days": 2.6,
+      "age_days": 3.6,
       "stale_after_days": 10
     },
     "ecb_eurtry": {
       "status": "cached_fallback",
       "latest_observation": "2026-12-21T00:00:00Z",
-      "age_days": 3.6,
+      "age_days": 4.6,
       "stale_after_days": 10
     },
     "ecb_eurusd": {
       "status": "cached_fallback",
       "latest_observation": "2026-12-22T00:00:00Z",
-      "age_days": 2.6,
+      "age_days": 3.6,
       "stale_after_days": 10
     },
     "ecb_eurzar": {
       "status": "cached_fallback",
       "latest_observation": "2026-12-22T00:00:00Z",
-      "age_days": 2.6,
+      "age_days": 3.6,
       "stale_after_days": 10
     },
     "fred_dgs10": {
       "status": "fresh",
       "latest_observation": "2026-12-22T00:00:00Z",
-      "age_days": 2.6,
+      "age_days": 3.6,
       "stale_after_days": 14
     },
     "fred_dgs2": {
       "status": "fresh",
       "latest_observation": "2026-12-22T00:00:00Z",
-      "age_days": 2.6,
+      "age_days": 3.6,
       "stale_after_days": 14
     },
     "fred_dtwexbgs": {
-      "status": "cached_fallback",
+      "status": "unavailable",
       "latest_observation": "2026-12-11T00:00:00Z",
-      "age_days": 13.6,
+      "age_days": 14.6,
       "stale_after_days": 14
     },
     "fred_fedfunds": {
       "status": "unavailable",
       "latest_observation": "2026-11-01T00:00:00Z",
-      "age_days": 53.6,
+      "age_days": 54.6,
       "stale_after_days": 50
     },
     "google_news_rss": {
       "status": "fresh",
       "latest_observation": "2026-12-23T12:18:41Z",
-      "age_days": 1.1,
+      "age_days": 2.1,
       "stale_after_days": 14
     },
     "wikimedia_lira": {
       "status": "fresh",
-      "latest_observation": "2026-12-23T00:00:00Z",
+      "latest_observation": "2026-12-24T00:00:00Z",
       "age_days": 1.6,
       "stale_after_days": 3
     }
